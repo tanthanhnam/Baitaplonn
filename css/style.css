@@ -1,0 +1,150 @@
+/* css/style.css */
+
+/* ---- Cài đặt chung cho Body ---- */
+body {
+  font-family: 'Roboto', Arial, sans-serif;
+  /* Màu nền body chính sẽ được đặt bởi class Tailwind "bg-custom-pink-bg" trong HTML.
+     Nếu bạn muốn định nghĩa màu nền mặc định ở đây nếu class Tailwind không được áp dụng,
+     bạn có thể bỏ comment dòng dưới và chọn màu: */
+  /* background-color: #f9f3f3; */ /* Ví dụ màu custom-pink-bg */
+
+  /* Ảnh nền cho body (nếu bạn muốn áp dụng cho tất cả các trang) */
+  /* Nếu bạn chỉ muốn ảnh nền cho trang cụ thể, hãy dùng class riêng cho body của trang đó */
+  /* background-image: url('../Image/body-background.jpg'); */ /* Đường dẫn tương đối từ file CSS đến ảnh */
+  /* background-size: cover; */
+  /* background-position: center center; */
+  /* background-repeat: no-repeat; */
+  /* background-attachment: fixed; */ /* Để ảnh nền cố định khi cuộn */
+
+  margin: 0;
+  padding: 0;
+  color: #4a5568; /* Tailwind: text-gray-700 - Màu chữ mặc định */
+}
+
+/* ---- Nút Quay Lại Đầu Trang (Scroll to Top) ---- */
+#scrollToTopBtn {
+    position: fixed; /* Nút cố định khi cuộn trang */
+    bottom: 25px;    /* Cách mép dưới 25px (thay vì 20px như trước, bạn có thể điều chỉnh) */
+    right: 25px;     /* Cách mép phải 25px */
+    display: none;   /* Ban đầu ẩn đi, JS sẽ điều khiển việc hiển thị */
+    z-index: 99;     /* Đảm bảo nút nổi lên trên các phần tử khác */
+    transition: opacity 0.3s ease-in-out, visibility 0.3s ease-in-out;
+    /* Các class Tailwind trên thẻ button HTML sẽ định nghĩa màu sắc, padding, bo tròn, bóng đổ.
+       Ví dụ: bg-custom-rose-500 hover:bg-custom-rose-600 text-white font-bold p-3 rounded-full shadow-lg ...
+    */
+}
+
+#scrollToTopBtn.show {
+    display: flex;       /* Dùng flex để icon SVG bên trong nút được căn giữa dễ dàng */
+    align-items: center;
+    justify-content: center;
+    opacity: 1;          /* Hiện rõ nút */
+    visibility: visible; /* Cho phép tương tác với nút */
+}
+
+
+/* ---- CSS cho Tabs trong Modal Đăng nhập/Đăng ký ---- */
+/* Áp dụng cho các button có class 'tab-button' */
+.tab-button {
+    /* Các style chung cho tab button (padding, font,...) nên được đặt bởi class Tailwind trên HTML */
+    /* Ví dụ: px-3 py-2 font-medium text-sm rounded-t-lg */
+}
+
+.tab-button.active-tab {
+  border-bottom-width: 2px !important; /* Quan trọng: Tailwind là border-b-2 */
+  /* Màu sắc của text và border dưới khi active sẽ được đặt bởi class Tailwind trên HTML,
+     ví dụ: text-custom-rose-600 border-custom-rose-500 */
+}
+
+.tab-button:not(.active-tab) {
+  border-bottom-width: 2px !important; /* Đảm bảo có không gian cho border */
+  border-color: transparent !important; /* Border dưới trong suốt cho tab không active */
+  /* Màu chữ cho tab không active cũng được đặt bởi class Tailwind, ví dụ: text-gray-500 */
+}
+
+
+/* ---- CSS cho phần Customer Section (nếu bạn có) ---- */
+.customer-section {
+  text-align: center;
+  padding: 50px 20px;
+  /* background-color: #fff; */ /* Nếu muốn nền trắng riêng cho section này */
+}
+
+.customer-section h2 {
+  font-size: 32px;
+  margin-bottom: 30px;
+  color: #cc8899; /* custom-rose-500 */
+  font-family: 'Dancing Script', cursive; /* Thêm font nếu muốn */
+}
+
+.customer-container {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 30px;
+}
+
+.customer-card {
+  width: 250px;
+  background-color: #fdecf0;    /* custom-rose-100 */
+  border-radius: 15px;
+  padding: 20px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.08); /* Điều chỉnh shadow một chút */
+  text-align: center; /* Căn giữa nội dung card */
+}
+
+.customer-card img {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin-bottom: 15px;
+  border: 3px solid #cc8899; /* custom-rose-500 */
+  display: inline-block; /* Để margin auto hoạt động nếu cần */
+}
+
+.customer-card h3 {
+  margin-top: 0; /* Reset margin top mặc định của h3 */
+  margin-bottom: 10px;
+  color: #b37788; /* custom-rose-600 */
+  font-weight: bold;
+  font-size: 1.1em;
+}
+
+.customer-card p {
+  font-style: italic;
+  color: #555; /* text-gray-600 hoặc text-gray-700 */
+  font-size: 0.9em;
+  line-height: 1.5;
+}
+
+
+/* ---- CSS cho Footer (nếu bạn muốn dùng ảnh nền) ---- */
+/* Lưu ý: Nếu footer của bạn có nhiều nội dung text, ảnh nền có thể làm khó đọc.
+   Cân nhắc dùng màu nền đơn giản hoặc ảnh nền mờ. */
+footer.bg-custom-rose-600 { /* Giả sử bạn vẫn dùng class Tailwind cho màu chính */
+  /* Nếu muốn ghi đè hoàn toàn bằng ảnh nền: */
+  /* background-image: url('../Image/nen1.png'); */ /* Đường dẫn tương đối từ file CSS */
+  /* background-size: cover; */
+  /* background-position: center center; */
+  /* background-repeat: no-repeat; */
+  /* color: #fef6f7; */ /* Đảm bảo text trên footer dễ đọc với ảnh nền mới (nếu có) */
+}
+
+
+/* ---- Font Dancing Script (Nếu dùng ở nhiều nơi ngoài class Tailwind) ---- */
+.font-dancing-script-custom { /* Tạo class riêng nếu muốn dùng ở nhiều nơi không tiện thêm class Tailwind */
+  font-family: 'Dancing Script', cursive;
+}
+
+/* ---- Các style chung khác bạn có thể cần ---- */
+/* Ví dụ:
+a {
+  color: #cc8899; // custom-rose-500
+  text-decoration: none;
+}
+a:hover {
+  color: #b37788; // custom-rose-600
+  text-decoration: underline;
+}
+*/

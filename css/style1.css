@@ -1,0 +1,195 @@
+/* File: WEB/css/style1.css */
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    /* THAY THẾ 'spa_background.jpg' bằng tên ảnh nền của bạn */
+    /* Đảm bảo ảnh nền nằm trong thư mục /Image/ của dự án gốc WEB */
+    background-image: url('../Image/login.jpg');
+    background-size: cover;
+    background-position: center center;
+    background-repeat: no-repeat;
+}
+
+.login-container-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    padding: 20px; /* Padding để form không dính sát viền trên màn hình nhỏ */
+    box-sizing: border-box;
+}
+
+.login-form-content {
+    background-color: rgba(20, 20, 20, 0.75); /* Màu nền form semi-transparent, bạn có thể chỉnh độ mờ */
+    padding: 35px 45px;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    width: 100%;
+    max-width: 420px; /* Điều chỉnh độ rộng tối đa của form nếu cần */
+    text-align: center;
+    color: #e0e0e0; /* Màu chữ mặc định cho form */
+}
+
+.logo-area {
+    margin-bottom: 20px;
+}
+
+.logo-area img {
+    width: 90px; /* Điều chỉnh kích thước logo */
+    height: auto; /* Giữ tỷ lệ logo */
+    /* Nếu logo của bạn không phải hình vuông, có thể cần style thêm */
+}
+
+.login-form-content h2 {
+    color: #ffffff;
+    margin-bottom: 30px;
+    font-size: 1.7em; /* Kích thước tiêu đề */
+    font-weight: 500; /* Độ đậm chữ */
+}
+
+.form-input-group {
+    margin-bottom: 25px;
+    text-align: left; /* Căn lề trái cho label */
+}
+
+.form-input-group label {
+    display: block;
+    margin-bottom: 8px;
+    color: #d4d4d4; /* Màu chữ cho label */
+    font-weight: 500;
+    font-size: 0.9em;
+}
+
+.form-input-group input[type="text"],
+.form-input-group input[type="password"] {
+    width: 100%;
+    padding: 14px 18px; /* Tăng padding cho input */
+    background-color: #f0f0f0; /* Nền input màu trắng xám nhẹ */
+    color: #333333; /* Màu chữ khi nhập liệu */
+    border: 1px solid #555; /* Viền input, có thể bỏ nếu muốn */
+    border-radius: 8px;
+    box-sizing: border-box;
+    font-size: 1em;
+}
+
+.form-input-group input[type="text"]:focus,
+.form-input-group input[type="password"]:focus {
+    outline: none;
+    border-color: #80bdff; /* Màu viền khi focus (có thể đổi thành màu theme) */
+    /* box-shadow: 0 0 0 0.2rem rgba(0,123,255,.25); /* Shadow khi focus (tùy chọn) */
+}
+
+.btn-login-submit {
+    width: 100%;
+    padding: 14px;
+    background-color: #1c1c1c; /* Màu nền nút (đen nhạt) */
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1.15em; /* Cỡ chữ nút */
+    font-weight: bold;
+    transition: background-color 0.2s ease-in-out;
+    margin-top: 15px; /* Khoảng cách với trường input cuối */
+}
+
+.btn-login-submit:hover {
+    background-color: #333333; /* Màu nền nút khi hover */
+}
+
+/* --- CSS CHO CÁC LIÊN KẾT PHỤ ĐƯỢC LÀM SÁNG HƠN --- */
+.form-additional-options {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.9em; /* Tăng nhẹ kích thước chữ */
+    margin-top: 25px; /* Tăng khoảng cách trên */
+    margin-bottom: 20px; /* Tăng khoảng cách dưới */
+    color: #e0e0e0; /* Làm sáng màu chữ chung của khu vực này */
+}
+
+.remember-me-option {
+    font-weight: normal;
+    display: flex; /* Để căn chỉnh checkbox và text dễ hơn */
+    align-items: center;
+}
+
+.remember-me-option input[type="checkbox"] {
+    margin-right: 7px;
+    vertical-align: middle;
+    /* Tùy chỉnh giao diện checkbox cho phù hợp với theme tối (tùy chọn) */
+    appearance: none; /* Bỏ giao diện mặc định */
+    -webkit-appearance: none;
+    background-color: rgba(255, 255, 255, 0.2); /* Nền checkbox hơi trong */
+    border: 1px solid #aaa; /* Viền checkbox */
+    width: 16px;
+    height: 16px;
+    border-radius: 3px;
+    cursor: pointer;
+    position: relative; /* Để đặt dấu tick */
+}
+
+.remember-me-option input[type="checkbox"]:checked {
+    background-color: #b3b3b3; /* Màu nền khi checkbox được chọn (có thể dùng màu theme) */
+    border-color: #999;
+}
+
+/* Dấu tick cho checkbox */
+.remember-me-option input[type="checkbox"]:checked::before {
+    content: '\2714'; /* Ký tự check mark (Unicode) */
+    font-size: 12px;
+    color: #1c1c1c; /* Màu dấu tick (đen để nổi trên nền sáng của checkbox khi check) */
+    position: absolute;
+    top: 0px;
+    left: 2px;
+    line-height: 16px; /* Căn giữa dấu tick */
+}
+
+
+.forgot-password-link-style,
+.switch-to-register-link a {
+    color: #f0f0f0; /* Làm sáng màu link */
+    text-decoration: none;
+    font-weight: 500; /* Làm chữ đậm hơn chút */
+}
+.forgot-password-link-style:hover,
+.switch-to-register-link a:hover {
+    text-decoration: underline;
+    color: #ffffff; /* Giữ màu trắng khi hover */
+}
+.switch-to-register-link {
+    text-align: center;
+    margin-top: 30px; /* Tăng khoảng cách trên */
+    font-size: 0.95em; /* Tăng nhẹ kích thước chữ */
+    color: #e0e0e0; /* Làm sáng màu chữ */
+}
+
+
+/* Responsive cho màn hình nhỏ */
+@media (max-width: 480px) {
+    .login-form-content {
+        padding: 25px 20px;
+        margin: 0 10px; /* Để form không quá sát viền */
+    }
+    .login-form-content h2 {
+        font-size: 1.5em;
+    }
+    .logo-area img {
+        width: 70px;
+    }
+    .form-input-group input[type="text"],
+    .form-input-group input[type="password"] {
+        padding: 12px 15px;
+    }
+    .btn-login-submit {
+        padding: 12px;
+        font-size: 1.05em;
+    }
+}

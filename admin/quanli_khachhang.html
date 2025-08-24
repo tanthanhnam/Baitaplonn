@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Quản lý Khách hàng</title>
+    <link rel="stylesheet" href="../css/admin_style.css"> <!-- Đảm bảo đường dẫn này đúng -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css">
+    <style>
+        /* === CÁC STYLE TÙY CHỈNH CHO TRANG QUẢN LÝ KHÁCH HÀNG === */
+        .table-filters {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 20px;
+            align-items: flex-end;
+        }
+        .table-filters .form-group {
+            flex-grow: 1;
+        }
+        .table-filters .btn {
+            flex-shrink: 0;
+        }
+        .table-actions button {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            color: #6b7280;
+            transition: color 0.2s;
+            margin: 0 5px;
+            padding: 5px;
+        }
+        .table-actions .btn-history { color: #4f46e5; } /* Indigo */
+        .table-actions .btn-history:hover { color: #3730a3; }
+        .table-actions .btn-edit-customer { color: #2563eb; /* Blue */ }
+        .table-actions .btn-edit-customer:hover { color: #1d4ed8; }
+        .table-actions .btn-delete-customer { color: #dc2626; /* Red */ }
+        .table-actions .btn-delete-customer:hover { color: #b91c1c; }
+        td.text-right, th.text-right { text-align: right; }
+        td.text-center, th.text-center { text-align: center; }
+    </style>
+</head>
+<body class="admin-dashboard-page page-khachhang">
+    <div class="admin-container">
+        <!-- ================= HEADER ================= -->
+        <header class="admin-header">
+            <div class="header-left">
+                <button class="sidebar-toggle" id="sidebarToggleAdmin"><i class="fas fa-bars"></i></button>
+            </div>
+            <div class="header-right">
+                <div class="header-user-info">
+                    <img src="../Image/logospa.jpg" alt="User Avatar" class="user-avatar">
+                    <span>Chào, Admin!</span>
+                </div>
+                <a href="login.html" class="logout-button" title="Đăng xuất"><i class="fas fa-sign-out-alt"></i></a>
+            </div>
+        </header>
+
+        <!-- ================= SIDEBAR ================= -->
+        <aside class="admin-sidebar" id="adminSidebar">
+            <div class="sidebar-header">
+                <img src="../Image/logospa.jpg" alt="Admin Logo" class="header-logo">
+                <span class="header-logo-text">LUXMEN-Spa Admin</span>
+            </div>
+            <nav class="sidebar-nav">
+                <ul>
+                    <li class="nav-item"><a href="dashboard.html"><i class="fas fa-tachometer-alt"></i> <span>Bảng điều khiển</span></a></li>
+                    <li class="nav-item"><a href="quanli_lichhen.html"><i class="fas fa-calendar-check"></i> <span>Quản lý Lịch hẹn</span></a></li>
+                    <li class="nav-item"><a href="quanli_dichvu.html"><i class="fas fa-cut"></i> <span>Quản lý Dịch vụ</span></a></li>
+                    <li class="nav-item active"><a href="quanli_khachhang.html"><i class="fas fa-users"></i> <span>Quản lý Khách hàng</span></a></li>
+                    <li class="nav-item"><a href="quanli_nhanvien.html"><i class="fas fa-user-tie"></i> <span>Quản lý Nhân viên</span></a></li>
+                    <li class="nav-item"><a href="quanli_chat.html"><i class="fas fa-comments"></i> <span>Chat</span></a></li>
+                    <li class="nav-item"><a href="quanli_caidat.html"><i class="fas fa-cog"></i> <span>Cài đặt</span></a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- ================= MAIN CONTENT ================= -->
+        <main class="admin-main-content" id="mainContentAdmin">
+            <div class="page-header">
+                <h1>Quản lý Khách hàng</h1>
+                <p class="breadcrumb">Trang chủ / Quản lý Khách hàng</p>
+            </div>
+
+            <section class="content-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-users"></i> Danh sách Khách hàng</h2>
+                    <button class="btn btn-primary btn-add-customer"><i class="fas fa-plus"></i> Thêm Khách hàng</button>
+                </div>
+                
+                <div class="table-filters">
+                    <div class="form-group">
+                        <label for="customerSearchInput">Tìm kiếm</label>
+                        <input type="text" id="customerSearchInput" class="form-control-sm" placeholder="Nhập tên, SĐT hoặc Email...">
+                    </div>
+                     <button class="btn btn-info btn-sm" id="customerSearchBtn"><i class="fas fa-search"></i> Tìm</button>
+                </div>
+
+                <div class="table-responsive-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Tên Khách Hàng</th>
+                                <th>SĐT</th>
+                                <th>Email</th>
+                                <th class="text-right">Tổng chi tiêu</th>
+                                <th>Lần đến cuối</th>
+                                <th class="text-center" style="width: 150px;">Hành động</th>
+                            </tr>
+                        </thead>
+                        <tbody id="customerTableBody">
+                            <tr>
+                                <td colspan="7" class="text-center p-4">Đang tải dữ liệu...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div id="customerFormContainer" class="form-container" style="display: none; margin-top: 30px;">
+                    <h3 id="formCustomerTitle">Thêm Khách hàng mới</h3>
+                    <form id="customerAdminForm">
+                        <!-- SỬA LẠI: name="id" để khớp với API khi update -->
+                        <input type="hidden" id="customerIdInput" name="id">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="customerNameInput">Tên Khách hàng <span class="required">*</span></label>
+                                <input type="text" id="customerNameInput" name="ten_khach_hang" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="customerPhoneInput">Số Điện Thoại <span class="required">*</span></label>
+                                <input type="tel" id="customerPhoneInput" name="so_dien_thoai" required>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                             <div class="form-group">
+                                <label for="customerEmailInput">Email</label>
+                                <input type="email" id="customerEmailInput" name="email">
+                            </div>
+                            <div class="form-group">
+                                <label for="customerDobInput">Ngày sinh</label>
+                                <input type="date" id="customerDobInput" name="ngay_sinh">
+                            </div>
+                        </div>
+                        <div class="form-group full-width">
+                            <label for="customerClassificationInput">Phân loại khách hàng</label>
+                            <select id="customerClassificationInput" name="phan_loai_kh">
+                                <option value="Thường">Thường</option>
+                                <option value="VIP">VIP</option>
+                                <option value="Tiềm năng">Tiềm năng</option>
+                                <option value="Mới">Mới</option>
+                            </select>
+                        </div>
+                         <div class="form-group full-width">
+                            <label for="customerNotesInput">Ghi chú</label>
+                            <textarea id="customerNotesInput" name="ghi_chu_khach_hang" rows="3"></textarea>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-success"><i class="fas fa-save"></i> Lưu</button>
+                            <button type="button" class="btn btn-secondary btn-cancel-customer-form"><i class="fas fa-times"></i> Hủy</button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+        </main>
+    </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    // ==========================================================
+    // MODULE 1: KHAI BÁO BIẾN & API
+    // ==========================================================
+    const API_URL = '../backend/api/khachhang_api.php';
+
+    const sidebarToggle = document.getElementById('sidebarToggleAdmin');
+    const adminSidebar = document.getElementById('adminSidebar');
+    const mainContent = document.getElementById('mainContentAdmin');
+    
+    const customerTableBody = document.getElementById('customerTableBody');
+    const btnAddCustomer = document.querySelector('.btn-add-customer');
+    const customerFormContainer = document.getElementById('customerFormContainer');
+    const customerAdminForm = document.getElementById('customerAdminForm');
+    const formCustomerTitle = document.getElementById('formCustomerTitle');
+    const btnCancelCustomerForm = document.querySelector('.btn-cancel-customer-form');
+    const customerIdInput = document.getElementById('customerIdInput');
+    const searchInput = document.getElementById('customerSearchInput');
+    const searchButton = document.getElementById('customerSearchBtn');
+
+    // ==========================================================
+    // MODULE 2: CÁC HÀM TẢI DỮ LIỆU & RENDER
+    // ==========================================================
+    async function loadCustomers() {
+        if (!customerTableBody) return;
+        customerTableBody.innerHTML = `<tr><td colspan="7" class="text-center p-4">Đang tải... <i class="fas fa-spinner fa-spin"></i></td></tr>`;
+        
+        const searchTerm = searchInput.value.trim();
+        const params = new URLSearchParams({ action: 'list_all' });
+        if (searchTerm) params.append('search', searchTerm);
+
+        try {
+            const response = await fetch(`${API_URL}?${params.toString()}`, { credentials: 'include' });
+            if (!response.ok) throw new Error(`Lỗi API ${response.status}`);
+            const result = await response.json();
+
+            customerTableBody.innerHTML = '';
+            if (result.status && Array.isArray(result.data) && result.data.length > 0) {
+                result.data.forEach(customer => {
+                    const row = customerTableBody.insertRow();
+                    // Thêm data-id vào thẻ <tr> để dễ truy xuất
+                    row.dataset.id = customer.id_khachhang;
+                    const tongChiTieu = Number(customer.tong_chi_tieu || 0).toLocaleString('vi-VN') + ' đ';
+                    const lanDenCuoi = customer.lan_den_cuoi ? new Date(customer.lan_den_cuoi).toLocaleDateString('vi-VN') : 'Chưa có';
+                    
+                    row.innerHTML = `
+                        <td>${customer.id_khachhang}</td>
+                        <td><strong>${customer.ten_khach_hang || ''}</strong></td>
+                        <td>${customer.so_dien_thoai || ''}</td>
+                        <td>${customer.email || ''}</td>
+                        <td class="text-right">${tongChiTieu}</td>
+                        <td>${lanDenCuoi}</td>
+                        <td class="table-actions text-center">
+                            <button class="btn-history" title="Xem chi tiết & Lịch sử"><i class="fas fa-eye"></i></button>
+                            <button class="btn-edit-customer" title="Sửa thông tin"><i class="fas fa-edit"></i></button>
+                            <button class="btn-delete-customer" title="Xóa khách hàng"><i class="fas fa-trash-alt"></i></button>
+                        </td>
+                    `;
+                });
+                attachActionListeners();
+            } else {
+                customerTableBody.innerHTML = `<tr><td colspan="7" class="text-center p-4">${result.message || "Không có khách hàng nào."}</td></tr>`;
+            }
+        } catch (error) {
+            console.error("Lỗi tải danh sách khách hàng:", error);
+            customerTableBody.innerHTML = `<tr><td colspan="7" class="text-center p-4" style="color:red;">Lỗi tải dữ liệu: ${error.message}</td></tr>`;
+        }
+    }
+
+    // ==========================================================
+    // MODULE 3: HÀM XỬ LÝ FORM & SỰ KIỆN
+    // ==========================================================
+
+    function openCustomerForm(isEdit = false, customerData = null) {
+        formCustomerTitle.textContent = isEdit ? "Sửa thông tin Khách hàng" : "Thêm Khách hàng mới";
+        customerAdminForm.reset();
+        customerIdInput.value = '';
+
+        if (isEdit && customerData) {
+            // Dùng customerData.id thay vì id_khachhang vì API get_one trả về 'id'
+            customerIdInput.value = customerData.id;
+            document.getElementById('customerNameInput').value = customerData.ten_khach_hang || '';
+            document.getElementById('customerPhoneInput').value = customerData.so_dien_thoai || '';
+            document.getElementById('customerEmailInput').value = customerData.email || '';
+            document.getElementById('customerDobInput').value = customerData.ngay_sinh || '';
+            document.getElementById('customerClassificationInput').value = customerData.phan_loai_kh || 'Thường';
+            document.getElementById('customerNotesInput').value = customerData.ghi_chu_khach_hang || '';
+        }
+        customerFormContainer.style.display = 'block';
+        customerFormContainer.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    /**
+     * SỬA LẠI HOÀN CHỈNH HÀM NÀY
+     * Gắn sự kiện cho các nút Sửa, Xóa, Xem chi tiết sau khi tải xong danh sách
+     */
+    function attachActionListeners() {
+        // Lấy tất cả các hàng trong tbody
+        const rows = customerTableBody.querySelectorAll('tr');
+
+        rows.forEach(row => {
+            const customerId = row.dataset.id;
+            if (!customerId) return; // Bỏ qua nếu hàng không có ID
+
+            const btnHistory = row.querySelector('.btn-history');
+            const btnEdit = row.querySelector('.btn-edit-customer');
+            const btnDelete = row.querySelector('.btn-delete-customer');
+
+            // Sự kiện xem chi tiết
+            if (btnHistory) {
+                btnHistory.addEventListener('click', function() {
+                    window.location.href = `chitiet_khachhang.html?id=${customerId}`;
+                });
+            }
+
+            // Sự kiện sửa (đã sửa lại cho đúng)
+            if (btnEdit) {
+                btnEdit.addEventListener('click', async function() {
+                    try {
+                        const response = await fetch(`${API_URL}?action=get_one&id=${customerId}`, { credentials: 'include' });
+                        const result = await response.json();
+                        if (result.status && result.data) {
+                            openCustomerForm(true, result.data);
+                        } else {
+                            alert('Lỗi: ' + (result.message || 'Không tải được chi tiết khách hàng.'));
+                        }
+                    } catch (e) {
+                        console.error("Lỗi khi lấy thông tin sửa:", e);
+                        alert('Lỗi kết nối khi lấy dữ liệu để sửa.');
+                    }
+                });
+            }
+
+            // Sự kiện xóa (đã sửa lại cho đúng)
+            if (btnDelete) {
+                btnDelete.addEventListener('click', async function() {
+                    const customerName = row.cells[1].textContent.trim();
+                    if (confirm(`Bạn có chắc muốn xóa khách hàng "${customerName}" (ID: ${customerId})?\nHành động này không thể hoàn tác.`)) {
+                        try {
+                            const formData = new FormData();
+                            formData.append('action', 'delete');
+                            formData.append('id', customerId);
+
+                            const response = await fetch(API_URL, {
+                                method: 'POST',
+                                body: formData,
+                                credentials: 'include'
+                            });
+                            
+                            const result = await response.json();
+                            alert(result.message); // Hiển thị thông báo từ API
+
+                            if (result.status) {
+                                loadCustomers(); // Tải lại danh sách nếu xóa thành công
+                            }
+                        } catch (error) {
+                            console.error("Lỗi khi xóa khách hàng:", error);
+                            alert('Đã xảy ra lỗi kết nối khi thực hiện xóa.');
+                        }
+                    }
+                });
+            }
+        });
+    }
+
+
+    // ==========================================================
+    // MODULE 4: GẮN CÁC EVENT LISTENER BAN ĐẦU
+    // ==========================================================
+    
+    if (sidebarToggle) {
+        sidebarToggle.addEventListener('click', () => {
+            adminSidebar.classList.toggle('collapsed');
+            mainContent.classList.toggle('collapsed');
+        });
+    }
+
+    if (btnAddCustomer) btnAddCustomer.addEventListener('click', () => openCustomerForm(false));
+    if (btnCancelCustomerForm) btnCancelCustomerForm.addEventListener('click', () => customerFormContainer.style.display = 'none');
+
+    if (searchButton) searchButton.addEventListener('click', loadCustomers);
+    if (searchInput) searchInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') loadCustomers(); });
+
+    if (customerAdminForm) {
+        customerAdminForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(customerAdminForm);
+            const isEdit = !!customerIdInput.value;
+
+            // SỬA LẠI: Đặt đúng 'action' cho API ('create' hoặc 'update')
+            const action = isEdit ? 'update' : 'create';
+            formData.append('action', action);
+            
+            try {
+                const response = await fetch(API_URL, { 
+                    method: 'POST', 
+                    body: formData, // Gửi dưới dạng FormData
+                    credentials: 'include'
+                });
+                const result = await response.json();
+                if (result.status) {
+                    alert(result.message || 'Thao tác thành công!');
+                    customerFormContainer.style.display = 'none';
+                    loadCustomers();
+                } else {
+                    alert('Lỗi: ' + (result.message || 'Thao tác thất bại.'));
+                }
+            } catch (error) {
+                console.error("Lỗi lưu khách hàng:", error);
+                alert('Lỗi khi gửi yêu cầu: ' + error.message);
+            }
+        });
+    }
+
+    // ==========================================================
+    // MODULE 5: KHỞI CHẠY TRANG
+    // ==========================================================
+    loadCustomers();
+});
+</script>
+</body>
+</html>

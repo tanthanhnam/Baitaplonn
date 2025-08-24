@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dịch Vụ - LUXMEN-Spa</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;700&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+     <!-- Đảm bảo đường dẫn CSS này đúng -->
+
+    <script>
+        tailwind.config = {
+          theme: {
+            extend: {
+              colors: {
+                'custom-pink-bg': '#f9f3f3',
+                'custom-rose': {
+                  DEFAULT: '#cc8899', '50': '#fef6f7', '100': '#fdecf0', '200': '#fad9e2',
+                  '300': '#f7c5d3', '400': '#f2a2b9', '500': '#cc8899', '600': '#b37788',
+                  '700': '#a16b7a', '800': '#8f5f6c', '900': '#704a54'
+                }
+              },
+              fontFamily: {
+                'roboto': ['Roboto', 'sans-serif'],
+                'dancing-script': ['Dancing Script', 'cursive'],
+              }
+            }
+          }
+        }
+    </script>
+    <style>
+       
+    html { scroll-behavior: smooth; }
+    #scrollToTopBtn {
+        position: fixed; bottom: 25px; right: 25px; display: none; z-index: 999; /* Tăng z-index */
+        /* Các class Tailwind bạn có thể thêm trực tiếp vào thẻ button trong HTML nếu muốn */
+        /* Ví dụ: class="bg-custom-rose-500 hover:bg-custom-rose-600 text-white font-bold p-3 rounded-full shadow-lg focus:outline-none focus:ring-2 focus:ring-custom-rose-300" */
+    }
+    #scrollToTopBtn.show { display: flex; align-items: center; justify-content: center; opacity: 1; visibility: visible; }
+
+    .service-card-image-wrapper {
+        height: 220px;
+        overflow: hidden;
+        background-color: #e5e7eb; /* Tailwind: bg-gray-200 */
+        border-top-left-radius: 0.75rem; /* Tailwind: rounded-t-xl */
+        border-top-right-radius: 0.75rem;
+    }
+    .service-card-image {
+        width: 100%; height: 100%;
+        object-fit: cover;
+        transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+    /* Class .service-card sẽ được thêm vào div bọc card chính trong JS */
+    .service-card:hover .service-card-image {
+        transform: scale(1.08);
+    }
+
+    /* Style cho active tab trong modal (nếu bạn dùng chung từ các trang khác) */
+    .tab-button.active-tab {
+        color: #cc8899; /* custom-rose-500 */
+        border-bottom: 2px solid #cc8899; /* custom-rose-500 */
+    }
+    .line-clamp-3 { /* Tiện ích để giới hạn số dòng văn bản */
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    /* Input field chung cho modal (nếu bạn dùng chung) */
+    .input-field {
+        margin-top: 0.25rem; display: block; width: 100%;
+        padding: 0.5rem 0.75rem; border: 1px solid #D1D5DB; /* gray-300 */
+        border-radius: 0.375rem; /* rounded-md */ box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05); /* shadow-sm */
+    }
+    .input-field:focus {
+        outline: none; border-color: #cc8899; /* custom-rose-500 */
+        box-shadow: 0 0 0 3px rgba(204, 136, 153, 0.3); /* ring-custom-rose-500/30 */
+    }
+    .btn-submit-full { /* Button submit chung cho modal */
+        width: 100%; display: flex; justify-content: center;
+        padding: 0.625rem 1rem; border: 1px solid transparent; border-radius: 0.375rem;
+        box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05); font-size: 0.875rem; font-weight: 500;
+        color: white; background-color: #cc8899; /* custom-rose-500 */
+    }
+    .btn-submit-full:hover { background-color: #b37788; /* custom-rose-600 */ }
+
+    /* ===== CSS CHO PHẦN MỞ RỘNG CHI TIẾT NHÓM DỊCH VỤ (Accordion style) ===== */
+    .service-category-item-wrapper {
+        /* Class này bọc cả card chính và phần chi tiết bên dưới nó */
+        /* Thêm class Tailwind vào JS khi tạo: 'col-span-1 flex flex-col mb-10 bg-white rounded-xl shadow-lg hover:shadow-2xl transition-all duration-300 ease-in-out' */
+    }
+    
+    /* Card chính hiển thị thông tin tóm tắt của nhóm dịch vụ */
+    /* Class .service-card đã được JS thêm vào div chứa nội dung card chính. */
+    /* HTML của card chính nên có class 'rounded-t-xl' */
+
+    /* Vùng chứa nội dung chi tiết, ẩn/hiện bằng JavaScript */
+    .service-category-detail-content {
+        max-height: 0; /* Bắt đầu đóng */
+        overflow: hidden;
+        transition: max-height 0.7s cubic-bezier(0.23, 1, 0.32, 1), 
+                    padding-top 0.5s cubic-bezier(0.23, 1, 0.32, 1) 0.1s,
+                    padding-bottom 0.5s cubic-bezier(0.23, 1, 0.32, 1) 0.1s,
+                    border-top-width 0.3s ease-in-out,
+                    opacity 0.5s ease-in-out 0.1s;
+        padding-top: 0;
+        padding-bottom: 0;
+        background-color: #ffffff; /* Nền trắng cho phần chi tiết */
+        border-top: 0px solid transparent; /* Border sẽ hiện khi mở */
+        /* Không cần border-radius ở đây nếu wrapper cha đã có rounded-xl */
+        /* box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05); */ /* Shadow nhẹ nếu cần */
+        position: relative;
+        z-index: 5;
+        opacity: 0; /* Bắt đầu ẩn */
+    }
+
+    .service-category-detail-content.open {
+        max-height: 3500px; /* Tăng giá trị này nếu nội dung của bạn rất dài */
+        padding-top: 2rem;    /* Tailwind: p-8 */
+        padding-bottom: 2.5rem; /* Tailwind: p-10, cho nhiều không gian ở dưới hơn */
+        border-top: 1px solid #e5e7eb; /* Tailwind: border-gray-200 */
+        opacity: 1; /* Hiện ra */
+    }
+
+    /* Wrapper cho nội dung bên trong phần chi tiết (để dễ quản lý padding) */
+    .detail-content-wrapper {
+        /* JavaScript sẽ tạo div này và đặt padding vào HTML của nó */
+        /* Ví dụ class="p-6 md:p-8" */
+    }
+
+    /* Icon mũi tên cho nút "Xem Chi Tiết" */
+    .service-card .btn-toggle-details .arrow-icon {
+        transition: transform 0.3s ease-in-out;
+    }
+    .service-card .btn-toggle-details.details-open .arrow-icon {
+        transform: rotate(180deg);
+    }
+
+    /* Phần header của chi tiết nhóm (ảnh và tên nhóm) */
+    .category-detail-header img {
+        width: 100%;
+        height: auto; /* Để ảnh giữ tỷ lệ */
+        max-height: 380px; /* Giới hạn chiều cao tối đa */
+        object-fit: cover;
+        border-radius: 0.5rem; /* Tailwind: rounded-lg */
+        margin-bottom: 1.5rem; /* Tailwind: mb-6 */
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1); /* Bóng đẹp hơn */
+        border: 3px solid white; /* Viền trắng nổi bật */
+    }
+    .category-detail-header h2 { /* Tên nhóm trong phần chi tiết */
+        font-size: 2.75rem; /* Tailwind: text-4xl hoặc lớn hơn chút */
+        font-weight: 700;
+        color: #8f5f6c; /* custom-rose-800 */
+        margin-bottom: 1.25rem; /* mb-5 */
+        font-family: 'Dancing Script', cursive;
+        text-align: center;
+        letter-spacing: 0.025em;
+    }
+
+    /* Mô tả chi tiết của nhóm dịch vụ */
+    .category-detail-description {
+        color: #374151; /* Tailwind: text-gray-700 */
+        line-height: 1.85; /* Tăng để dễ đọc hơn */
+        margin-bottom: 2.5rem; /* mb-10 */
+        font-size: 1rem; /* text-base */
+        /* Nếu dùng class 'prose' của Tailwind, nó sẽ tự style các thẻ p, ul, strong */
+    }
+    .category-detail-description p { margin-bottom: 1.25em; }
+    .category-detail-description strong { color: #a16b7a; /* custom-rose-700 */ font-weight: 600; }
+    .category-detail-description ul { list-style-type: '🌸'; padding-left: 0.5rem; margin-left: 1.25rem; margin-bottom: 1.25em; }
+    .category-detail-description ul li { margin-bottom: 0.75em; padding-left: 0.5rem; }
+    .prose br { display: block; content: ""; margin-top: 0.75em; }
+
+
+    /* Tiêu đề cho danh sách dịch vụ con */
+    .child-services-list-title {
+        font-size: 1.625rem; /* Giữa text-xl và text-2xl */
+        font-weight: 600;
+        color: #b37788; /* custom-rose-600 */
+        margin-top: 2.5rem; /* mt-10 */
+        margin-bottom: 1.5rem; /* mb-6 */
+        padding-bottom: 0.75rem;
+        border-bottom: 2px solid #f2a2b9; /* custom-rose-400 */
+        text-align: center; /* Căn giữa cho đẹp hơn */
+    }
+
+    /* Danh sách dịch vụ con */
+    .child-services-list ul {
+        list-style: none;
+        padding-left: 0;
+        margin-top: 1.5rem;
+    }
+    .child-services-list li {
+        padding: 1.25rem 0.5rem; /* Tăng padding */
+        border-bottom: 1px solid #fdecf0; /* custom-rose-100 */
+        transition: background-color 0.25s ease-in-out;
+        border-radius: 0.375rem; /* rounded-md cho từng item */
+        margin-bottom: 0.75rem; /* Khoảng cách giữa các li */
+    }
+    .child-services-list li:last-child {
+        border-bottom: none;
+        margin-bottom: 0;
+    }
+    .child-services-list li:hover {
+        background-color: #fef6f7; /* custom-rose-50 */
+    }
+    .child-services-list .service-item-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+    }
+    .child-services-list .service-name {
+        font-size: 1.15rem; /* Hơi lớn hơn */
+        font-weight: 600; /* Đậm hơn */
+        color: #704a54; /* custom-rose-900 */
+        flex-grow: 1;
+    }
+    .child-services-list .service-description-short {
+        font-size: 0.9rem;
+        color: #4b5563; /* gray-600 */
+        margin-top: 0.5rem;
+        line-height: 1.65;
+    }
+    .child-services-list .btn-book-service-child {
+        font-size: 0.875rem;
+        padding: 0.5rem 1rem;
+        border: 1px solid #cc8899;
+        color: #cc8899;
+        border-radius: 0.375rem;
+        text-decoration: none;
+        transition: all 0.2s ease-in-out;
+        white-space: nowrap;
+        font-weight: 500;
+    }
+    .child-services-list .btn-book-service-child:hover {
+        background-color: #cc8899;
+        color: white;
+        transform: scale(1.03);
+        box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+    }
+    .child-services-list .btn-book-service-child i {
+        font-size: 0.85em;
+        margin-left: 0.35rem;
+    }
+
+    /* Các nút hành động ở cuối phần chi tiết nhóm */
+    .detail-actions {
+        margin-top: 2.5rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid #e5e7eb; /* gray-200 */
+        display: flex;
+        justify-content: center;
+        gap: 1.5rem;
+    }
+    .detail-actions .btn { /* Class chung cho các nút */
+        padding: 0.75rem 1.75rem; /* Tăng padding ngang */
+        font-size: 0.95rem;
+        border-radius: 0.5rem; /* rounded-lg */
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.07);
+    }
+    .detail-actions .btn-outline-rose {
+        border: 2px solid #cc8899;
+        color: #cc8899;
+        background-color: white; /* Nền trắng */
+    }
+    .detail-actions .btn-outline-rose:hover {
+        background-color: #fef6f7; /* custom-rose-50 */
+        color: #b37788; /* custom-rose-600 */
+        border-color: #b37788;
+    }
+    .detail-actions .btn-rose {
+        background-color: #cc8899;
+        color: white;
+        border: 2px solid #cc8899;
+    }
+    .detail-actions .btn-rose:hover {
+        background-color: #b37788;
+        border-color: #b37788;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(204,136,153,0.3); /* Bóng màu rõ hơn */
+    }
+</style>
+</head>
+<body class="bg-custom-pink-bg font-roboto text-gray-700 flex flex-col min-h-screen">
+
+    <!-- Thanh thông tin -->
+    <div class="text-sm text-gray-700 py-2 px-6 flex justify-between items-center">
+      <div class="flex items-center space-x-4">
+        <span class="flex items-center space-x-1">
+          <svg class="w-4 h-4 text-custom-rose-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+          <span>Email: thaibao@gmail.com</span>
+        </span>
+        <span class="flex items-center space-x-1">
+          <svg class="w-4 h-4 text-custom-rose-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.308 1.154a11.06 11.06 0 006.364 6.364l1.154-2.308a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path></svg>
+          <span>Hotline: 0779.519.179</span>
+        </span>
+      </div>
+      <div class="flex items-center space-x-1 text-sm text-gray-700">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 text-custom-rose-500"><path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z" /></svg>
+        <span>Chào mừng bạn đến với đặt lịch làm đẹp tại spa!</span>
+      </div>
+    </div>
+
+    <!-- Thanh menu chính -->
+    <header class="bg-custom-rose-500 text-white relative shadow-lg z-30">
+      <div class="max-w-7xl mx-auto flex justify-between items-center h-16 px-4">
+        <nav class="flex space-x-5 items-center">
+          <a href="index.html" class="hover:text-custom-rose-100 transition-colors duration-200 font-medium">TRANG CHỦ</a>
+          <a href="dichvu.html" class="text-custom-rose-100 font-semibold border-b-2 border-custom-rose-100">DỊCH VỤ</a>
+          <a href="gioithieu.html" class="hover:text-custom-rose-100 transition-colors duration-200 font-medium">GIỚI THIỆU</a>
+        </nav>
+        <div class="absolute left-1/2 top-0 transform -translate-x-1/2 w-auto min-w-[220px] sm:min-w-[260px]">
+          <div class="relative text-center group">
+            <svg class="absolute inset-0 w-full h-full text-custom-rose-600" viewBox="0 0 100 75" preserveAspectRatio="none" style="filter: drop-shadow(0 3px 4px rgba(0,0,0,0.3));"><polygon points="0,0 100,0 90,48 50,75 10,48" fill="currentColor" stroke="#f2a2b9" stroke-width="0.5"/></svg>
+            <div class="relative px-6 pt-3 pb-8 z-10">
+              <h1 class="text-xl sm:text-2xl font-bold tracking-wider whitespace-nowrap text-white">LUXMEN</h1>
+              <p class="text-sm sm:text-md text-custom-rose-200 italic font-dancing-script whitespace-nowrap">Spa</p>
+            </div>
+          </div>
+        </div>
+        <nav class="flex space-x-5 items-center">
+          <a href="datlich.html" class="hover:text-custom-rose-100 transition-colors duration-200 font-medium">ĐẶT LỊCH HẸN</a>
+          <a href="banggia.html" class="hover:text-custom-rose-100 transition-colors duration-200 font-medium">BẢNG GIÁ</a>
+          <a href="lienhe.html" class="hover:text-custom-rose-100 transition-colors duration-200 font-medium">LIÊN HỆ</a>
+          <button id="authButton" class="hover:text-custom-rose-100 transition-colors duration-200 font-medium px-3 py-1.5 border border-custom-rose-300 rounded-md text-sm">
+            ĐĂNG NHẬP / ĐĂNG KÝ
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Nội dung trang Dịch Vụ -->
+    <main class="py-12 md:py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12 md:mb-16">
+                <h1 class="text-4xl font-bold text-custom-rose-500 tracking-tight sm:text-5xl font-dancing-script">Dịch Vụ Của Chúng Tôi</h1>
+                <p class="mt-4 text-lg text-gray-600 max-w-3xl mx-auto">Khám phá các liệu trình chăm sóc và làm đẹp chuyên nghiệp, đẳng cấp được thiết kế riêng để mang lại cho bạn sự thư giãn tuyệt đối và vẻ đẹp rạng ngời từ trong ra ngoài.</p>
+            </div>
+
+             <div id="serviceCategoriesContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-12">
+                <!-- Các card Nhóm Dịch Vụ sẽ được JavaScript chèn vào đây -->
+                <div class="col-span-full text-center text-gray-500 py-10" id="loadingServiceCategoriesMsg">
+                    <i class="fas fa-spinner fa-spin fa-2x mb-3"></i>
+                    <p>Đang tải danh sách nhóm dịch vụ...</p>
+                </div>
+            </div>
+
+            <!-- ===== VÙNG HIỂN THỊ CHI TIẾT NHÓM DỊCH VỤ (PHẢI CÓ ID ĐÚNG) ===== -->
+            <section id="categoryDetailDisplayAreaWrapper" class="mt-16 pt-10 border-t-2 border-custom-rose-200" style="display: none;"> 
+                <div id="categoryDetailDisplayArea" class="bg-white p-6 md:p-10 rounded-xl shadow-2xl">
+                    <!-- Nội dung chi tiết của nhóm sẽ được JS chèn vào đây -->
+                    <p class="text-center text-gray-500 italic">Vui lòng chọn "Xem Chi Tiết" từ một nhóm dịch vụ ở trên.</p> 
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-custom-rose-600 text-custom-rose-100 py-16 mt-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-3 gap-8 text-center md:text-left">
+            <div>
+                <h3 class="text-xl font-bold text-white mb-4 font-dancing-script">LUXMEN-Spa</h3>
+                <p class="text-sm mb-1">Địa chỉ: 123 Đường ABC, Phường XYZ, Quận Hoàn Kiếm, Hà Nội</p>
+                <p class="text-sm mb-1">Email: thaibao@gmail.com</p>
+                <p class="text-sm">Hotline: 0779.519.179</p>
+            </div>
+            <div>
+                <h4 class="text-lg font-semibold text-white mb-4">Liên Kết Nhanh</h4>
+                <ul class="space-y-2 text-sm">
+                    <li><a href="index.html" class="hover:text-white">Trang Chủ</a></li>
+                    <li><a href="dichvu.html" class="hover:text-white">Dịch Vụ</a></li>
+                    <li><a href="banggia.html" class="hover:text-white">Bảng Giá</a></li>
+                    <li><a href="datlich.html" class="hover:text-white">Đặt Lịch</a></li>
+                    <li><a href="lienhe.html" class="hover:text-white">Liên Hệ</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="text-lg font-semibold text-white mb-4">Theo Dõi Chúng Tôi</h4>
+                <div class="flex space-x-4 justify-center md:justify-start">
+                    <a href="#" class="hover:text-white transition-colors" aria-label="Facebook"><i class="fab fa-facebook-f fa-lg"></i></a>
+                    <a href="#" class="hover:text-white transition-colors" aria-label="Instagram"><i class="fab fa-instagram fa-lg"></i></a>
+                    <a href="#" class="hover:text-white transition-colors" aria-label="Tiktok"><i class="fab fa-tiktok fa-lg"></i></a>
+                </div>
+            </div>
+        </div>
+        <div class="text-center mt-10 border-t border-custom-rose-700 pt-8">
+            <p class="text-sm">© <?php echo date("Y"); ?> LUXMEN-Spa. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Nút ScrollToTop -->
+    <button id="scrollToTopBtn" title="Lên đầu trang" class="bg-custom-rose-500 hover:bg-custom-rose-600 text-white font-bold p-3 rounded-full shadow-lg focus:outline-none focus:ring-2 focus:ring-custom-rose-300 fixed bottom-5 right-5 z-50">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 10l7-7m0 0l7 7m-7-7v18" />
+        </svg>
+    </button>
+
+    <!-- Auth Modal -->
+    <div id="authModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full flex items-center justify-center z-50" style="display: none;">
+        <div class="relative bg-white p-8 rounded-lg shadow-xl w-full max-w-md mx-auto">
+            <button id="closeAuthModal" class="absolute top-3 right-3 text-gray-600 hover:text-gray-800">
+                <i class="fas fa-times fa-lg"></i>
+            </button>
+            <div class="mb-6 border-b border-gray-200">
+                <nav class="flex space-x-1" aria-label="Tabs">
+                    <button id="loginTabButton" class="tab-button active-tab px-3 py-2 font-medium text-sm rounded-t-lg" data-target="loginFormContent">Đăng Nhập</button>
+                    <button id="registerTabButton" class="tab-button px-3 py-2 font-medium text-sm rounded-t-lg text-gray-500 hover:text-gray-700" data-target="registerFormContent">Đăng Ký</button>
+                </nav>
+            </div>
+            <div id="loginFormContent" class="tab-content-area active">
+                <h2 class="text-2xl font-semibold text-custom-rose-700 mb-6 text-center">Đăng Nhập</h2>
+                <form id="loginForm" class="space-y-4">
+                    <div>
+                        <label for="loginIdentifier" class="block text-sm font-medium text-gray-700">Email hoặc Số Điện Thoại</label>
+                        <input type="text" name="loginIdentifier" id="loginIdentifier" required class="input-field">
+                    </div>
+                    <div>
+                        <label for="loginPassword" class="block text-sm font-medium text-gray-700">Mật khẩu</label>
+                        <input type="password" name="loginPassword" id="loginPassword" required class="input-field">
+                    </div>
+                    <div class="text-sm text-right"><a href="#" class="font-medium text-custom-rose-600 hover:text-custom-rose-500">Quên mật khẩu?</a></div>
+                    <div><button type="submit" class="btn-submit-full">Đăng Nhập</button></div>
+                </form>
+                <p class="mt-4 text-center text-sm text-gray-600">Chưa có tài khoản? <button id="switchToRegister" class="font-medium text-custom-rose-600 hover:text-custom-rose-500">Đăng ký ngay</button></p>
+            </div>
+            <div id="registerFormContent" class="tab-content-area">
+                 <h2 class="text-2xl font-semibold text-custom-rose-700 mb-6 text-center">Đăng Ký Tài Khoản</h2>
+                <form id="registerForm" class="space-y-4">
+                    <div><label for="registerFullName" class="block text-sm font-medium text-gray-700">Họ và Tên <span class="text-red-500">*</span></label><input type="text" id="registerFullName" name="registerFullName" required class="input-field"></div>
+                    <div><label for="registerEmail" class="block text-sm font-medium text-gray-700">Email <span class="text-red-500">*</span></label><input type="email" id="registerEmail" name="registerEmail" required class="input-field"></div>
+                    <div><label for="registerPhone" class="block text-sm font-medium text-gray-700">Số Điện Thoại</label><input type="tel" id="registerPhone" name="registerPhone" class="input-field"></div>
+                    <div><label for="registerPassword" class="block text-sm font-medium text-gray-700">Mật khẩu <span class="text-red-500">*</span></label><input type="password" id="registerPassword" name="registerPassword" required class="input-field"></div>
+                    <div><label for="registerConfirmPassword" class="block text-sm font-medium text-gray-700">Xác nhận mật khẩu <span class="text-red-500">*</span></label><input type="password" id="registerConfirmPassword" name="registerConfirmPassword" required class="input-field"></div>
+                    <div><button type="submit" class="btn-submit-full">Đăng Ký</button></div>
+                </form>
+                <p class="mt-4 text-center text-sm text-gray-600">Đã có tài khoản? <button id="switchToLogin" class="font-medium text-custom-rose-600 hover:text-custom-rose-500">Đăng nhập</button></p>
+            </div>
+        </div>
+    </div>
+   
+
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    // ==========================================================
+    // MODULE 1: API URLS & DOM ELEMENTS
+    // ==========================================================
+
+    // --- API URLS ---
+    const API_BASE_URL = 'backend/api'; 
+    const API_LOGIN_URL = `${API_BASE_URL}/login_api.php`;
+    const API_REGISTER_URL = `${API_BASE_URL}/register_customer_api.php`;
+    const API_LOGOUT_URL = `${API_BASE_URL}/logout_api.php`;
+    const API_AUTH_STATUS_URL = `${API_BASE_URL}/auth_status_api.php`;
+    const API_SERVICES_URL = `${API_BASE_URL}/service_api.php`;
+    const API_SERVICE_CATEGORIES_URL = `${API_BASE_URL}/service_category_api.php`;
+
+    // --- DOM ELEMENTS ---
+    const authButtonContainer = document.getElementById('authButtonContainer') || document.getElementById('authButton');
+    const authModal = document.getElementById('authModal');
+    const closeAuthModalButton = document.getElementById('closeAuthModal');
+    const loginTabButton = document.getElementById('loginTabButton');
+    const registerTabButton = document.getElementById('registerTabButton');
+    const loginFormContent = document.getElementById('loginFormContent');
+    const registerFormContent = document.getElementById('registerFormContent');
+    const loginForm = document.getElementById('loginForm');
+    const registerForm = document.getElementById('registerForm');
+    const switchToRegisterButton = document.getElementById('switchToRegister');
+    const switchToLoginButton = document.getElementById('switchToLogin');
+    const scrollToTopBtn = document.getElementById("scrollToTopBtn");
+    
+    // Service Page Elements
+    const serviceCategoriesContainer = document.getElementById('serviceCategoriesContainer');
+    const loadingMsg = document.getElementById('loadingServiceCategoriesMsg');
+    const categoryDetailWrapper = document.getElementById('categoryDetailDisplayAreaWrapper');
+    const categoryDetailArea = document.getElementById('categoryDetailDisplayArea');
+
+    // ==========================================================
+    // MODULE 2: STATE MANAGEMENT
+    // ==========================================================
+    let currentUser = null;
+
+    // ==========================================================
+    // MODULE 3: GENERAL UI & AUTH LOGIC (Thống nhất)
+    // ==========================================================
+    
+    if (scrollToTopBtn) {
+        window.onscroll = () => { window.scrollY > 200 ? scrollToTopBtn.classList.add("show") : scrollToTopBtn.classList.remove("show"); };
+        scrollToTopBtn.addEventListener("click", () => window.scrollTo({top: 0, behavior: 'smooth'}));
+    }
+
+    const openAuthModal = () => { if (authModal) { authModal.style.display = 'flex'; showLoginForm(); }};
+    const closeAuthModal = () => { if (authModal) authModal.style.display = 'none'; };
+
+    const showLoginForm = () => {
+        if (!loginFormContent || !registerFormContent) return;
+        loginFormContent.style.display = 'block';
+        registerFormContent.style.display = 'none';
+        loginTabButton.classList.add('active-tab');
+        registerTabButton.classList.remove('active-tab');
+    };
+
+    const showRegisterForm = () => {
+        if (!loginFormContent || !registerFormContent) return;
+        loginFormContent.style.display = 'none';
+        registerFormContent.style.display = 'block';
+        registerTabButton.classList.add('active-tab');
+        loginTabButton.classList.remove('active-tab');
+    };
+
+    const updateAuthUI = (isLoggedIn, user = {}) => {
+        if (!authButtonContainer) return;
+        if (isLoggedIn && user.ho_ten) {
+            authButtonContainer.innerHTML = `<div class="relative group"><button class="flex items-center space-x-1 focus:outline-none text-sm font-medium px-3 py-1.5"><i class="fas fa-user-circle mr-1"></i><span>${user.ho_ten.split(' ').pop()}</span><i class="fas fa-caret-down text-xs ml-1"></i></button><div class="absolute right-0 top-full pt-2 w-48 hidden group-hover:block z-50"><div class="bg-white rounded-md shadow-lg py-1 ring-1 ring-black ring-opacity-5"><a href="#" data-action="logout" class="block px-4 py-2 text-sm text-gray-700 hover:bg-custom-rose-50">Đăng xuất</a></div></div></div>`;
+        } else {
+            authButtonContainer.innerHTML = `<button data-action="open-modal" class="hover:text-custom-rose-100 transition-colors duration-200 font-medium px-3 py-1.5 border border-custom-rose-300 rounded-md text-sm">ĐĂNG NHẬP / ĐĂNG KÝ</button>`;
+        }
+    };
+
+    const handleLogout = async () => {
+        await fetch(API_LOGOUT_URL, { method: 'POST', credentials: 'include' });
+        localStorage.removeItem('customerInfo');
+        document.dispatchEvent(new Event('userAuthChanged'));
+    };
+    
+    // ==========================================================
+    // MODULE 4: SERVICE PAGE LOGIC
+    // ==========================================================
+
+    const loadChildServicesForDetail = async (categoryId, container) => {
+        container.innerHTML = `<p class="italic text-center py-4"><i class="fas fa-spinner fa-spin mr-2"></i>Đang tải...</p>`;
+        try {
+            const response = await fetch(`${API_SERVICES_URL}?action=list_active_by_category&category_id=${categoryId}`);
+            const result = await response.json();
+            if (result.status && Array.isArray(result.data)) {
+                if (result.data.length > 0) {
+                    let servicesHtml = '<h3 class="child-services-list-title">Các Dịch Vụ Trong Nhóm</h3><ul class="mt-4 space-y-4">';
+                    result.data.forEach(service => {
+                        const moTa = service.mo_ta_service ? `<p class="service-description-short">${service.mo_ta_service}</p>` : '';
+                        servicesHtml += `<li><div class="service-item-header"><h4 class="service-name">${service.ten_service}</h4><a href="datlich.html?service_id=${service.id_service}" class="btn-book-service-child">Đặt ngay <i class="fas fa-arrow-right"></i></a></div>${moTa}</li>`;
+                    });
+                    servicesHtml += '</ul>';
+                    container.innerHTML = servicesHtml;
+                } else {
+                    container.innerHTML = '<p class="italic text-center py-4">Nhóm này hiện không có dịch vụ chi tiết.</p>';
+                }
+            } else { throw new Error(result.message || "Dữ liệu không hợp lệ."); }
+        } catch (error) {
+            container.innerHTML = `<p class="text-red-500 italic py-4 text-center">Lỗi tải dịch vụ: ${error.message}</p>`;
+        }
+    };
+
+    const attachShowDetailListeners = () => {
+        document.querySelectorAll('.btn-show-detail-area').forEach(button => {
+            button.addEventListener('click', async function() {
+                const category = {
+                    id: this.dataset.categoryId,
+                    name: this.dataset.categoryName,
+                    image: this.dataset.categoryImage,
+                    desc: this.dataset.categoryDetailDesc
+                };
+                categoryDetailArea.innerHTML = `
+                    <div class="category-detail-header"><img src="${category.image}" alt="${category.name}"><h2>${category.name}</h2></div>
+                    <div class="category-detail-description prose max-w-none">${category.desc.replace(/\n/g, '<br>')}</div>
+                    <div class="child-services-list-detail-area mt-8"></div>
+                    <div class="detail-actions"><a href="datlich.html?category_id=${category.id}" class="btn btn-rose">Đặt Lịch (Nhóm này)</a></div>`;
+                categoryDetailWrapper.style.display = 'block';
+                setTimeout(() => categoryDetailWrapper.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+                await loadChildServicesForDetail(category.id, categoryDetailArea.querySelector('.child-services-list-detail-area'));
+            });
+        });
+    };
+
+    const loadServiceCategories = async () => {
+        if (!serviceCategoriesContainer) return;
+        loadingMsg.style.display = 'block';
+        serviceCategoriesContainer.innerHTML = '';
+        try {
+            const response = await fetch(`${API_SERVICE_CATEGORIES_URL}?action=list_active_for_customer`);
+            const result = await response.json();
+            loadingMsg.style.display = 'none';
+            if (result.status && Array.isArray(result.data)) {
+                result.data.forEach(category => {
+                    const card = document.createElement('div');
+                    card.className = 'service-card bg-white rounded-xl shadow-lg hover:shadow-2xl transition-all duration-300 flex flex-col';
+                    const imageUrl = category.hinh_anh_url || 'Image/service_placeholder.png';
+                    card.innerHTML = `
+                        <div class="service-card-image-wrapper"><img src="${imageUrl}" alt="${category.ten_category}" class="service-card-image"></div>
+                        <div class="p-6 flex flex-col flex-grow">
+                            <h3 class="text-2xl font-semibold text-custom-rose-700 mb-2 font-dancing-script">${category.ten_category}</h3>
+                            <p class="text-gray-600 text-sm mb-4 flex-grow line-clamp-3">${category.mo_ta_ngan}</p>
+                            <div class="mt-auto pt-4 border-t border-gray-200">
+                                <button data-category-id="${category.id_category}"
+                                        data-category-name="${category.ten_category}"
+                                        data-category-image="${imageUrl}"
+                                        data-category-detail-desc="${category.mo_ta_chi_tiet || ''}"
+                                        class="btn-show-detail-area font-medium text-custom-rose-500 hover:text-custom-rose-600">
+                                    Xem Chi Tiết <i class="fas fa-arrow-right ml-1 text-xs"></i>
+                                </button>
+                            </div>
+                        </div>`;
+                    serviceCategoriesContainer.appendChild(card);
+                });
+                attachShowDetailListeners();
+            } else {
+                serviceCategoriesContainer.innerHTML = `<p class="col-span-full text-center">${result.message || 'Không có dịch vụ nào.'}</p>`;
+            }
+        } catch (error) {
+            loadingMsg.style.display = 'none';
+            serviceCategoriesContainer.innerHTML = `<p class="col-span-full text-center text-red-500">Lỗi tải dữ liệu: ${error.message}</p>`;
+        }
+    };
+
+    // ==========================================================
+    // MODULE 7: INITIALIZATION & EVENT LISTENERS
+    // ==========================================================
+
+    const initializePage = async () => {
+        try {
+            const response = await fetch(API_AUTH_STATUS_URL, {credentials: 'include'});
+            const result = await response.json();
+            currentUser = (result.loggedIn && result.user) ? result.user : null;
+            if (currentUser) localStorage.setItem('customerInfo', JSON.stringify(currentUser));
+            else localStorage.removeItem('customerInfo');
+            updateAuthUI(!!currentUser, currentUser);
+        } catch (error) {
+            currentUser = null;
+            updateAuthUI(false);
+        }
+    };
+    
+    // --- Lắng nghe các sự kiện ---
+    if (authButtonContainer) {
+        authButtonContainer.addEventListener('click', (e) => {
+            const actionTarget = e.target.closest('[data-action]');
+            if (!actionTarget) return;
+            const action = actionTarget.dataset.action;
+            if (action === 'open-modal') openAuthModal();
+            else if (action === 'logout') { e.preventDefault(); handleLogout(); }
+        });
+    }
+
+    if (closeAuthModalButton) closeAuthModalButton.addEventListener('click', closeAuthModal);
+    if (loginTabButton) loginTabButton.addEventListener('click', showLoginForm);
+    if (registerTabButton) registerTabButton.addEventListener('click', showRegisterForm);
+    if (switchToRegisterButton) switchToRegisterButton.addEventListener('click', showRegisterForm);
+    if (switchToLoginButton) switchToLoginButton.addEventListener('click', showLoginForm);
+    if (authModal) authModal.addEventListener('click', (e) => { if (e.target === authModal) closeAuthModal(); });
+
+    if (loginForm) {
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const submitButton = loginForm.querySelector('button[type="submit"]');
+            submitButton.disabled = true; submitButton.textContent = 'Đang xử lý...';
+            try {
+                const response = await fetch(API_LOGIN_URL, {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        loginIdentifier: document.getElementById('loginIdentifier').value,
+                        loginPassword: document.getElementById('loginPassword').value
+                    }),
+                    credentials: 'include'
+                });
+                const result = await response.json();
+                if (response.ok && result.status) {
+                    alert('Đăng nhập thành công!');
+                    if (result.redirectUrl) window.location.href = result.redirectUrl;
+                    else {
+                        closeAuthModal();
+                        document.dispatchEvent(new Event('userAuthChanged'));
+                    }
+                } else {
+                    alert("Đăng nhập thất bại: " + (result.message || "Thông tin không chính xác."));
+                }
+            } catch (error) {
+                alert('Có lỗi kết nối hệ thống.');
+            } finally {
+                submitButton.disabled = false; submitButton.textContent = 'Đăng Nhập';
+            }
+        });
+    }
+    
+    if (registerForm) {
+        registerForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const submitButton = registerForm.querySelector('button[type="submit"]');
+            const data = {
+                registerFullName: document.getElementById('registerFullName').value,
+                registerEmail: document.getElementById('registerEmail').value,
+                registerPhone: document.getElementById('registerPhone').value,
+                registerPassword: document.getElementById('registerPassword').value,
+            };
+            if(data.registerPassword !== document.getElementById('registerConfirmPassword').value) {
+                alert("Mật khẩu xác nhận không khớp!"); return;
+            }
+            submitButton.disabled = true; submitButton.textContent = 'Đang xử lý...';
+            try {
+                const response = await fetch(API_REGISTER_URL, {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data), credentials: 'include'
+                });
+                const result = await response.json();
+                alert(result.message);
+                if (result.status) {
+                    registerForm.reset();
+                    showLoginForm();
+                }
+            } catch(error) {
+                alert('Có lỗi xảy ra, vui lòng thử lại.');
+            } finally {
+                submitButton.disabled = false; submitButton.textContent = 'Đăng Ký';
+            }
+        });
+    }
+
+    document.addEventListener('userAuthChanged', initializePage);
+
+    // --- Initial Call ---
+    initializePage();
+    loadServiceCategories();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Chat</title>
+    <link rel="stylesheet" href="../css/admin_style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* CSS cho Sidebar admin (giữ nguyên hoặc từ admin_style.css) */
+        .sidebar-nav .has-submenu > a { cursor: pointer; }
+        .sidebar-nav .submenu { display: none; list-style: none; padding-left: 20px; }
+        .sidebar-nav .has-submenu.open > .submenu { display: block; }
+
+        /* CSS Cụ thể cho Giao diện Chat */
+        :root {
+            --primary-color: #cc8899; /* custom-rose-500 */
+            --primary-hover-color: #b37788; /* custom-rose-600 */
+            --bg-light-gray: #f9f9f9;
+            --border-color: #e0e0e0;
+            --message-sent-bg: #cc8899; /* Màu hồng cho tin admin gửi */
+            --message-received-bg: #e9ecef; /* Màu xám cho tin khách nhận */
+            --text-dark: #333;
+            --text-muted: #666;
+            --text-light: #999;
+            --online-status-color: #28a745;
+        }
+
+        /* Khung chứa ứng dụng chat */
+        .chat-app-wrapper {
+            display: flex;
+            /* Chiều cao động, có thể điều chỉnh tùy thuộc vào header/footer của trang admin */
+            height: calc(100vh - 100px); /* Giả sử header/footer chiếm khoảng 100px */
+            background-color: #fff;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            margin: 20px; /* Khoảng cách với các thành phần khác của trang admin */
+        }
+
+        /* Thanh bên (danh sách cuộc trò chuyện) */
+        .chat-sidebar-panel {
+            width: 300px;
+            min-width: 250px; /* Giới hạn nhỏ nhất để tránh quá hẹp */
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            background-color: var(--bg-light-gray);
+        }
+
+        /* Khung tìm kiếm */
+        .chat-search-wrapper {
+            padding: 15px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+        }
+        .chat-search-wrapper input {
+            flex-grow: 1;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            font-size: 14px;
+            outline: none;
+        }
+        .chat-search-wrapper input:focus {
+            border-color: var(--primary-color);
+        }
+        .chat-search-wrapper button {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            padding: 0 10px;
+            cursor: pointer;
+        }
+
+        /* Danh sách cuộc trò chuyện */
+        .chat-conversation-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            overflow-y: auto;
+            flex-grow: 1;
+        }
+        .chat-list-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            cursor: pointer;
+            border-bottom: 1px solid #f0f0f0;
+            transition: background-color 0.2s ease;
+        }
+        .chat-list-item:hover {
+            background-color: #e9e9e9;
+        }
+        .chat-list-item.active {
+            background-color: var(--primary-color); /* Màu hồng khi active */
+            color: white; /* Chữ trắng khi active */
+        }
+        .chat-list-item.active .chat-item-name,
+        .chat-list-item.active .chat-item-last-msg,
+        .chat-list-item.active .chat-item-time {
+            color: white; /* Đảm bảo chữ bên trong cũng trắng */
+        }
+
+        .chat-list-item.no-conversations {
+            text-align: center;
+            padding: 20px;
+            color: var(--text-muted);
+            cursor: default;
+        }
+        .chat-list-item.no-conversations:hover {
+            background-color: transparent;
+        }
+
+        /* Avatar trong danh sách chat */
+        .chat-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            margin-right: 12px;
+            object-fit: cover;
+        }
+
+        /* Thông tin item trong danh sách chat */
+        .chat-item-info {
+            flex-grow: 1;
+            overflow: hidden;
+        }
+        .chat-item-name {
+            font-weight: 600;
+            color: var(--text-dark);
+            font-size: 15px;
+            margin-bottom: 3px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .chat-item-last-msg {
+            font-size: 13px;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .chat-item-meta {
+            text-align: right;
+            font-size: 12px;
+            color: var(--text-light);
+            min-width: 60px;
+        }
+        .chat-item-time {
+            margin-bottom: 4px;
+        }
+        .unread-count {
+            background-color: var(--primary-color); /* Màu hồng */
+            color: white;
+            font-size: 11px;
+            padding: 2px 6px;
+            border-radius: 10px;
+            font-weight: bold;
+            display: inline-block; /* Đảm bảo hiển thị đúng */
+        }
+        .chat-list-item.active .unread-count {
+            background-color: rgba(255, 255, 255, 0.3); /* Nền nhẹ hơn khi active */
+        }
+        .chat-list-item.has-unread .chat-item-name {
+            font-weight: 700; /* Làm đậm tên khách hàng nếu có tin chưa đọc */
+            color: var(--primary-color); /* Màu nổi bật hơn cho tên */
+        }
+        .chat-list-item.active.has-unread .chat-item-name {
+            color: white; /* Nếu active và có unread thì vẫn là trắng */
+        }
+
+
+        /* Panel chính (khung chat) */
+        .chat-main-panel {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header của cuộc trò chuyện đang mở */
+        .chat-conversation-header {
+            display: flex;
+            align-items: center;
+            padding: 10px 20px;
+            border-bottom: 1px solid var(--border-color);
+            background-color: #fdfdfd;
+            height: 65px;
+        }
+        .chat-conversation-header .chat-avatar {
+            visibility: hidden; /* Ẩn ban đầu */
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .chat-conversation-header.active .chat-avatar {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .chat-header-info {
+            flex-grow: 1;
+        }
+        .chat-header-name {
+            font-size: 1.1em;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+        .chat-header-status {
+            font-size: 0.8em;
+            color: var(--online-status-color);
+            visibility: hidden; /* Ẩn ban đầu */
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .chat-conversation-header.active .chat-header-status {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .chat-header-actions {
+            display: flex;
+            gap: 10px;
+            visibility: hidden; /* Ẩn ban đầu */
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .chat-conversation-header.active .chat-header-actions {
+            visibility: visible;
+            opacity: 1;
+        }
+        .chat-header-actions button {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.2em;
+            cursor: pointer;
+            transition: color 0.2s ease;
+        }
+        .chat-header-actions button:hover {
+            color: var(--primary-color);
+        }
+
+        /* Khu vực hiển thị tin nhắn */
+        .chat-messages-display-area {
+            flex-grow: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background-color: #f5f5f5;
+            display: flex;
+            flex-direction: column;
+            scroll-behavior: smooth; /* Cuộn trơn tru */
+        }
+        .chat-messages-display-area .no-messages-selected {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            height: 100%;
+            color: var(--text-muted);
+            font-style: italic;
+            font-size: 1.1em;
+        }
+        .no-messages-selected i {
+            font-size: 3em;
+            margin-bottom: 15px;
+            color: #ccc;
+        }
+
+
+        /* Style của từng tin nhắn */
+        .message {
+            max-width: 70%; /* Giới hạn chiều rộng tin nhắn */
+            padding: 10px 15px;
+            border-radius: 18px;
+            margin-bottom: 10px;
+            line-height: 1.4;
+            font-size: 14px;
+            position: relative;
+        }
+        .message.sent {
+            background-color: var(--message-sent-bg); /* Màu hồng cho tin admin gửi */
+            color: white;
+            align-self: flex-end; /* Căn phải */
+            border-bottom-right-radius: 5px; /* Bo tròn góc dưới phải ít hơn */
+        }
+        .message.received {
+            background-color: var(--message-received-bg); /* Màu xám cho tin khách nhận */
+            color: var(--text-dark);
+            align-self: flex-start; /* Căn trái */
+            border-bottom-left-radius: 5px; /* Bo tròn góc dưới trái ít hơn */
+        }
+        .message .timestamp {
+            display: block;
+            font-size: 0.75em;
+            color: rgba(0,0,0,0.4); /* Màu timestamp */
+            margin-top: 5px;
+            text-align: right;
+            opacity: 0.8;
+        }
+        .message.sent .timestamp {
+            color: rgba(255,255,255,0.7); /* Màu timestamp trắng hơn cho tin nhắn gửi */
+        }
+
+        /* Khu vực nhập tin nhắn */
+        .chat-message-input-area {
+            display: flex;
+            align-items: center;
+            padding: 10px 15px;
+            border-top: 1px solid var(--border-color);
+            background-color: #fff;
+        }
+        #chatMessageInput {
+            flex-grow: 1;
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            margin: 0 10px;
+            font-size: 14px;
+            outline: none;
+            resize: none; /* Ngăn textarea bị kéo dãn */
+            min-height: 40px; /* Chiều cao tối thiểu */
+            max-height: 120px; /* Chiều cao tối đa trước khi cuộn */
+            overflow-y: auto; /* Cuộn khi nội dung quá dài */
+        }
+        #chatMessageInput:disabled {
+            background-color: #f0f0f0;
+            cursor: not-allowed;
+        }
+        .btn-chat-action { /* Ví dụ cho nút đính kèm/emoji */
+            background: none;
+            border: none;
+            font-size: 1.3em;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 5px;
+            transition: color 0.2s ease;
+        }
+        .btn-chat-action:hover {
+            color: var(--primary-color);
+        }
+        .btn-send-message {
+            padding: 8px 15px;
+            border-radius: 20px;
+            background-color: var(--primary-color); /* Màu hồng */
+            color: white;
+            border: none;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            transition: background-color 0.2s ease;
+        }
+        .btn-send-message i {
+            margin-right: 8px; /* Khoảng cách icon với chữ */
+        }
+        .btn-send-message:hover:not(:disabled) {
+            background-color: var(--primary-hover-color);
+        }
+        .btn-send-message:disabled {
+            background-color: #e0e0e0;
+            color: #a0a0a0;
+            cursor: not-allowed;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .chat-app-wrapper {
+                flex-direction: column;
+                height: auto;
+                margin: 10px;
+            }
+            .chat-sidebar-panel {
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid var(--border-color);
+                height: 300px; /* Giới hạn chiều cao trên mobile */
+            }
+            .chat-conversation-list {
+                height: calc(100% - 70px); /* Adjust based on search bar height */
+            }
+            .chat-main-panel {
+                height: 500px; /* Chiều cao cố định cho khung chat chính trên mobile */
+            }
+        }
+    </style>
+</head>
+<body class="admin-dashboard-page page-chat">
+    <div class="admin-container">
+        <header class="admin-header">
+            <div class="header-left">
+                <button class="sidebar-toggle" id="sidebarToggle"><i class="fas fa-bars"></i></button>
+            </div>
+            <div class="header-right">
+                <div class="header-user-info">
+                    <img src="../Image/logospa.jpg" alt="User Avatar" class="user-avatar">
+                    <span>Chào, Admin!</span>
+                </div>
+                <a href="admin_login.html" class="logout-button" title="Đăng xuất"><i class="fas fa-sign-out-alt"></i></a>
+            </div>
+            <!-- ... (Header admin giữ nguyên) ... -->
+        </header>
+
+        <aside class="admin-sidebar" id="adminSidebar">
+            <div class="sidebar-header">
+            <img src="../Image/logospa.jpg" alt="Admin Logo" class="header-logo">
+            <span class="header-logo-text">LUXMEN-Spa Admin</span>
+        </div>
+        <nav class="sidebar-nav">
+            <ul>
+                <li class="nav-item"><a href="dashboard.html"><i class="fas fa-tachometer-alt"></i> <span>Bảng điều khiển</span></a></li>
+                <li class="nav-item"><a href="quanli_lichhen.html"><i class="fas fa-calendar-check"></i> <span>Quản lý Lịch hẹn</span></a></li>
+                <li class="nav-item"><a href="quanli_dichvu.html"><i class="fas fa-cut"></i> <span>Quản lý Dịch vụ</span></a></li>
+                <li class="nav-item"><a href="quanli_khachhang.html"><i class="fas fa-users"></i> <span>Quản lý Khách hàng</span></a></li>
+                <li class="nav-item"><a href="quanli_nhanvien.html"><i class="fas fa-user-tie"></i> <span>Quản lý Nhân viên</span></a></li>
+                <li class="nav-item active"><a href="quanli_caidat.html"><i class="fas fa-cog"></i> <span>Cài đặt</span></a></li>
+                <li class="nav-item active"> <!-- Đặt active cho Chat -->
+                    <a href="quanli_chat.html"><i class="fas fa-comments"></i> <span>Chat</span></a>
+                </li>
+                
+            </ul>
+        </nav>
+            <!-- ... (Sidebar admin giữ nguyên, đảm bảo 'Chat' là active) ... -->
+        </aside>
+
+        <main class="admin-main-content" style="flex-grow: 1; padding: 20px; background-color: #f9f3f3;">
+            <div class="page-header">
+                <h1>Giao diện Chat</h1>
+                <p class="breadcrumb">Trang chủ / Chat</p>
+            </div>
+
+            <section id="chat-interface-section" class="content-section">
+                <div class="chat-app-wrapper">
+                    <div class="chat-sidebar-panel">
+                        <div class="chat-search-wrapper">
+                            <input type="text" id="chatSearchInput" placeholder="Tìm kiếm khách hàng...">
+                            <button id="chatSearchButton"><i class="fas fa-search"></i></button>
+</div>
+                        <ul class="chat-conversation-list" id="chatConversationList">
+                            <li class="chat-list-item no-conversations">
+                                Đang tải cuộc trò chuyện...
+                            </li>
+                            </ul>
+                    </div>
+
+                    <div class="chat-main-panel">
+                        <div class="chat-conversation-header" id="chatConversationHeader">
+                            <img src="../Image/avatar_placeholder.png" alt="User" class="chat-avatar" id="chatActiveUserAvatar">
+                            <div class="chat-header-info">
+                                <div class="chat-header-name" id="chatActiveUserName">Chọn một cuộc trò chuyện</div>
+                                <div class="chat-header-status" id="chatActiveUserStatus"></div>
+                            </div>
+                            <div class="chat-header-actions" id="chatHeaderActions">
+                                </div>
+                        </div>
+                        <div class="chat-messages-display-area" id="chatMessagesContainer">
+                            <p class="no-messages-selected">
+                                Chọn một khách hàng từ danh sách bên trái để bắt đầu chat.
+                            </p>
+                            </div>
+                        <div class="chat-message-input-area">
+                            <textarea id="chatMessageInput" placeholder="Nhập tin nhắn..." disabled></textarea>
+                            <button class="btn-send-message" id="btnSendMessage" disabled><i class="fas fa-paper-plane"></i> Gửi</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // === DOM ELEMENTS ===
+    const chatList = document.getElementById('chatConversationList');
+    const msgContainer = document.getElementById('chatMessagesContainer');
+    const msgInput = document.getElementById('chatMessageInput');
+    const sendBtn = document.getElementById('btnSendMessage');
+    const searchInput = document.getElementById('chatSearchInput');
+    const chatHeader = document.getElementById('chatConversationHeader');
+
+    // === STATE & CONFIG ===
+    const API_URL = '../backend/api/chat_api.php';
+    const AUTH_API_URL = '../backend/api/auth_status_api.php';
+    let state = {
+        conversations: [],
+        activeConversationId: null,
+        activeCustomer: null,
+        adminUser: null,
+        pollingInterval: null
+    };
+
+    // === UI FUNCTIONS ===
+    const renderHeader = (customer) => {
+        if (!customer) {
+            chatHeader.innerHTML = ''; return;
+        }
+        chatHeader.innerHTML = `
+            <img src="${customer.avatar || '../Image/default_avatar.png'}" alt="avt" class="chat-avatar">
+            <div class="chat-item-info">
+                <div class="chat-item-name">${customer.name}</div>
+            </div>`;
+    };
+
+    const renderConversationList = () => {
+        chatList.innerHTML = '';
+        if (state.conversations.length === 0) {
+            chatList.innerHTML = `<li class="chat-list-item no-conversations">Chưa có cuộc trò chuyện nào.</li>`;
+            return;
+        }
+        state.conversations.forEach(conv => {
+            const listItem = document.createElement('li');
+            listItem.className = `chat-list-item ${conv.id_conversation == state.activeConversationId ? 'active' : ''} ${conv.admin_unread_count > 0 ? 'has-unread' : ''}`;
+            listItem.dataset.conversationId = conv.id_conversation;
+            listItem.dataset.customerId = conv.customer_user_id;
+            listItem.dataset.customerName = conv.customer_name;
+            listItem.dataset.customerAvatar = conv.customer_avatar;
+
+            listItem.innerHTML = `
+                <img src="${conv.customer_avatar || '../Image/default_avatar.png'}" alt="avt" class="chat-avatar">
+                <div class="chat-item-info">
+                    <div class="chat-item-name">${conv.customer_name}</div>
+                    <div class="chat-item-last-msg">${conv.last_message_text || '...'}</div>
+                </div>
+                <div class="chat-item-meta">
+                    <div class="chat-item-time">${conv.last_message_time ? new Date(conv.last_message_time).toLocaleTimeString('vi-VN', {hour: '2-digit', minute:'2-digit'}) : ''}</div>
+                    ${conv.admin_unread_count > 0 ? `<span class="unread-count">${conv.admin_unread_count}</span>` : ''}
+                </div>`;
+            chatList.appendChild(listItem);
+        });
+    };
+
+    const appendMessage = (msg, isSentByAdmin) => {
+        const msgDiv = document.createElement('div');
+        msgDiv.className = `message ${isSentByAdmin ? 'sent' : 'received'}`;
+        msgDiv.dataset.messageId = msg.id_message;
+        
+        const text = document.createElement('span');
+        text.textContent = msg.message_text;
+        msgDiv.appendChild(text);
+
+        const timestamp = document.createElement('span');
+        timestamp.className = 'timestamp';
+        timestamp.textContent = new Date(msg.timestamp).toLocaleString('vi-VN');
+        msgDiv.appendChild(timestamp);
+
+        msgContainer.appendChild(msgDiv);
+        msgContainer.scrollTop = msgContainer.scrollHeight;
+    };
+
+    const resetChatView = () => {
+        msgContainer.innerHTML = `<div class="no-messages-selected"><i class="fas fa-comments"></i><p>Chọn một cuộc trò chuyện để bắt đầu.</p></div>`;
+        renderHeader(null);
+        msgInput.disabled = true;
+        msgInput.placeholder = 'Chọn một cuộc trò chuyện...';
+        sendBtn.disabled = true;
+        state.activeConversationId = null;
+        state.activeCustomer = null;
+    };
+
+    // === API CALLS ===
+    async function apiCall(url, params) {
+        try {
+            const response = await fetch(`${url}?${new URLSearchParams(params)}`);
+            if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+            return await response.json();
+        } catch (error) {
+            console.error("API call failed:", error);
+            return { status: false, message: error.message };
+        }
+    }
+
+    async function apiPost(url, data) {
+        try {
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+            if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+            return await response.json();
+        } catch (error) {
+            console.error("API POST failed:", error);
+            return { status: false, message: error.message };
+        }
+    }
+    
+    // === CORE LOGIC ===
+    const loadConversations = async () => {
+        const result = await apiCall(API_URL, { action: 'get_admin_conversations' });
+        if (result.status) {
+            state.conversations = result.conversations;
+            renderConversationList();
+        } else {
+            console.error("Không thể tải cuộc trò chuyện:", result.message);
+        }
+    };
+    
+    const selectConversation = async (convId, customer) => {
+        state.activeConversationId = convId;
+        state.activeCustomer = customer;
+        renderConversationList(); 
+        renderHeader(customer);
+
+        msgContainer.innerHTML = `<div class="no-messages-selected"><i class="fas fa-spinner fa-spin"></i></div>`;
+        const result = await apiCall(API_URL, { action: 'get_messages', conversation_id: convId });
+        msgContainer.innerHTML = '';
+        if (result.status && result.messages) {
+            result.messages.forEach(msg => appendMessage(msg, msg.sender_id == state.adminUser.id_user));
+        }
+
+        msgInput.disabled = false;
+        sendBtn.disabled = false;
+        msgInput.placeholder = `Nhắn tin cho ${customer.name}...`;
+        msgInput.focus();
+
+        await apiPost(API_URL, { action: 'mark_as_read', conversation_id: convId });
+        const convInState = state.conversations.find(c => c.id_conversation == convId);
+        if(convInState) convInState.admin_unread_count = 0;
+        renderConversationList();
+    };
+
+    const sendMessage = async () => {
+        const messageText = msgInput.value.trim();
+        if (!messageText || !state.activeConversationId) return;
+
+        const originalInput = msgInput.value;
+        msgInput.value = 'Đang gửi...';
+        msgInput.disabled = true;
+        sendBtn.disabled = true;
+
+         const data = {
+        conversation_id: state.activeConversationId,
+        message_text: messageText
+    };
+    
+       const result = await apiPost(`${API_URL}?action=send_message`, data);
+        if (result.status) {
+            appendMessage({
+            id_message: result.message_id,
+            message_text: messageText, // Dùng lại messageText đã gửi
+            timestamp: new Date().toISOString() // Dùng thời gian hiện tại cho tin nhắn mới
+        }, true); // <<<<<<<<<< QUAN TRỌNG
+        
+            await loadConversations();
+        } else {
+            alert('Gửi tin nhắn thất bại: ' + result.message);
+            msgInput.value = originalInput;
+        }
+        msgInput.disabled = false;
+        sendBtn.disabled = false;
+        msgInput.value = '';
+        msgInput.focus();
+    };
+
+    const pollForUpdates = async () => {
+        if (!state.adminUser) return;
+        await loadConversations();
+        
+        if (state.activeConversationId) {
+            const lastMessage = msgContainer.querySelector('.message[data-message-id]:last-of-type');
+            const lastMessageId = lastMessage ? lastMessage.dataset.messageId : 0;
+            
+            const result = await apiCall(API_URL, {
+                action: 'get_new_messages_for_admin',
+                conversation_id: state.activeConversationId,
+                last_message_id: lastMessageId
+            });
+
+            if (result.status && result.new_messages.length > 0) {
+                result.new_messages.forEach(msg => appendMessage(msg, msg.sender_id == state.adminUser.id_user));
+                if(document.hasFocus()) {
+                    await apiPost(API_URL, { action: 'mark_as_read', conversation_id: state.activeConversationId });
+                }
+            }
+        }
+    };
+
+    // === INITIALIZATION ===
+    const init = async () => {
+        try {
+            const authResponse = await fetch(AUTH_API_URL);
+            if (!authResponse.ok) throw new Error(`Auth API returned status ${authResponse.status}`);
+            const authResult = await authResponse.json();
+
+            if (authResult.loggedIn && authResult.user && authResult.user.role === 'admin') {
+                state.adminUser = authResult.user;
+                resetChatView();
+                await loadConversations();
+                state.pollingInterval = setInterval(pollForUpdates, 5000);
+            } else {
+                chatList.innerHTML = `<li class="chat-list-item no-conversations">Lỗi: Vui lòng đăng nhập với tài khoản Admin.</li>`;
+                // Nếu bạn có trang đăng nhập cho admin, có thể chuyển hướng tại đây
+                // Ví dụ: window.location.href = '/admin/login.html';
+            }
+        } catch (error) {
+            console.error("Lỗi khi khởi tạo:", error);
+            chatList.innerHTML = `<li class="chat-list-item no-conversations">Không thể kết nối đến máy chủ.</li>`;
+        }
+    };
+
+    // === EVENT LISTENERS ===
+    chatList.addEventListener('click', (e) => {
+        const listItem = e.target.closest('.chat-list-item');
+        if (!listItem || !listItem.dataset.conversationId || !state.adminUser) return;
+        const convId = listItem.dataset.conversationId;
+        const customer = { id: listItem.dataset.customerId, name: listItem.dataset.customerName, avatar: listItem.dataset.customerAvatar };
+        selectConversation(convId, customer);
+    });
+
+    sendBtn.addEventListener('click', () => { if(state.adminUser) sendMessage(); });
+    msgInput.addEventListener('keypress', (e) => { if (e.key === 'Enter' && state.adminUser) { e.preventDefault(); sendMessage(); } });
+
+    searchInput.addEventListener('input', (e) => {
+        const searchTerm = e.target.value.toLowerCase();
+        document.querySelectorAll('.chat-list-item:not(.no-conversations)').forEach(item => {
+            const name = (item.dataset.customerName || '').toLowerCase();
+            item.style.display = name.includes(searchTerm) ? 'flex' : 'none';
+        });
+    });
+
+    // === START ===
+    init();
+});
+</script>
+</body>
+</html>

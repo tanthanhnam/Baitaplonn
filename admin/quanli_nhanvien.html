@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Quản lý Nhân viên</title>
+    <link rel="stylesheet" href="../css/admin_style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Dán toàn bộ thẻ <style> từ file cũ của bạn vào đây. -->
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+        body { background-color: #f4f6f9; color: #333; line-height: 1.6; }
+        .admin-container { display: flex; flex-direction: column; min-height: 100vh; }
+        .admin-header { display: flex; justify-content: space-between; align-items: center; background: linear-gradient(90deg, #cc8899 0%, #f3a8b6 100%); padding: 12px 24px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1); position: fixed; width: 100%; top: 0; z-index: 1000; }
+        .header-left .sidebar-toggle { background: none; border: none; color: #fff; font-size: 1.5rem; cursor: pointer; }
+        .header-right { display: flex; align-items: center; gap: 12px; }
+        .header-user-info { display: flex; align-items: center; gap: 8px; color: #fff; font-weight: 500; }
+        .user-avatar { width: 32px; height: 32px; border-radius: 50%; border: 2px solid #fff; }
+        .logout-button { color: #fff; font-size: 1.25rem; }
+        .admin-sidebar { width: 260px; background: #fff; box-shadow: 2px 0 8px rgba(0, 0, 0, 0.05); position: fixed; top: 60px; bottom: 0; transition: width 0.3s ease; overflow-y: auto; z-index: 999; }
+        .admin-sidebar.collapsed { width: 80px; }
+        .sidebar-header { display: flex; align-items: center; padding: 16px; border-bottom: 1px solid #e7e7e7; gap: 12px; }
+        .header-logo { width: 40px; height: 40px; border-radius: 8px; }
+        .header-logo-text { font-size: 1.25rem; font-weight: 600; color: #cc8899; }
+        .admin-sidebar.collapsed .header-logo-text { display: none; }
+        .admin-sidebar.collapsed .sidebar-header { justify-content: center; }
+        .sidebar-nav ul { list-style: none; padding: 8px 0; }
+        .sidebar-nav .nav-item a { display: flex; align-items: center; padding: 12px 16px; color: #555; text-decoration: none; font-size: 0.95rem; transition: background 0.2s, color 0.2s, border-left-color 0.2s; border-left: 3px solid transparent; }
+        .admin-sidebar.collapsed .nav-item a { justify-content: center; }
+        .admin-sidebar.collapsed .nav-item span { display: none; }
+        .sidebar-nav .nav-item a i { margin-right: 12px; font-size: 1.1rem; color: #777; transition: color 0.2s; }
+        .admin-sidebar.collapsed .nav-item a i { margin-right: 0; font-size: 1.2rem; }
+        .sidebar-nav .nav-item:hover a, .sidebar-nav .nav-item.active a { background: #fef6f8; color: #cc8899; border-left-color: #cc8899; }
+        .sidebar-nav .nav-item:hover a i, .sidebar-nav .nav-item.active a i { color: #cc8899; }
+        .admin-main-content { margin-top: 60px; margin-left: 260px; padding: 24px; flex: 1; transition: margin-left 0.3s ease; }
+        .admin-main-content.collapsed { margin-left: 80px; }
+        .page-header { margin-bottom: 24px; }
+        .page-header h1 { font-size: 1.75rem; font-weight: 600; color: #2d3748; }
+        .breadcrumb { font-size: 0.875rem; color: #718096; }
+        .content-section { background: #fff; padding: 24px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05); }
+        .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .section-header h2 { font-size: 1.25rem; font-weight: 600; color: #2d3748; }
+        .section-header h2 i { color: #cc8899; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+        thead { background: #f7fafc; text-transform: uppercase; font-size: 0.75rem; color: #718096; }
+        th, td { padding: 12px 16px; text-align: left; border-bottom: 1px solid #e2e8f0; vertical-align: middle; }
+        tbody tr:hover { background: #fef6f8; }
+        .table-avatar { width: 50px; height: 50px; border-radius: 50%; object-fit: cover; border: 1px solid #ddd; }
+        .status-badge { padding: 0.25em 0.6em; font-size: 0.75em; font-weight: 700; color: #fff; border-radius: 0.25rem; }
+        .status-dang-lam-viec { background-color: #28a745; }
+        .status-tam-nghi { background-color: #ffc107; color: #333;}
+        .status-da-nghi-viec { background-color: #dc3545; }
+        .table-actions button { background: none; border: none; cursor: pointer; font-size: 1rem; color: #718096; transition: color 0.2s; }
+        .table-actions .btn-edit-staff:hover { color: #3B82F6; }
+        .table-actions .btn-delete-staff:hover { color: #EF4444; }
+        .btn { padding: 8px 16px; font-size: 0.875rem; font-weight: 500; border-radius: 6px; cursor: pointer; transition: all 0.2s ease; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
+        .btn-primary { background: #cc8899; color: #fff; border: none; } .btn-primary:hover { background: #b37788; }
+        .btn-success { background: #48bb78; color: #fff; border: none; } .btn-success:hover { background: #38a169; }
+        .btn-secondary { background: #e2e8f0; color: #4a5568; border: none; } .btn-secondary:hover { background: #cbd5e0; }
+        .form-container { background: #fff; padding: 24px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05); margin-top: 24px; border: 1px solid #e7e7e7; }
+        .form-container h3 { font-size: 1.25rem; font-weight: 600; color: #2d3748; margin-bottom: 20px; }
+        .form-row { display: flex; flex-wrap: wrap; gap: 20px; margin-bottom: 16px; }
+        .form-group { flex: 1; min-width: calc(50% - 10px); }
+        .form-group.full-width { min-width: 100%; }
+        .form-group label { font-size: 0.875rem; font-weight: 600; color: #4a5568; margin-bottom: 6px; display: block; }
+        .form-group .required { color: #e53e3e; margin-left: 4px; }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 10px 12px; border: 1px solid #e2e8f0; border-radius: 6px; font-size: 0.875rem; transition: border-color 0.2s ease, box-shadow 0.2s ease; background: #fff; }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: #cc8899; box-shadow: 0 0 0 3px rgba(204, 136, 153, 0.1); outline: none; }
+        .form-group textarea { resize: vertical; min-height: 100px; }
+        .form-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px; padding-top: 16px; border-top: 1px solid #e2e8f0; }
+    </style>
+</head>
+<body class="admin-dashboard-page page-nhanvien">
+    <div class="admin-container">
+        <header class="admin-header">
+            <div class="header-left">
+                <button class="sidebar-toggle" id="sidebarToggleAdmin"><i class="fas fa-bars"></i></button>
+            </div>
+            <div class="header-right">
+                <div class="header-user-info">
+                    <img src="../Image/logospa.jpg" alt="User Avatar" class="user-avatar">
+                    <span>Chào, Admin!</span>
+                </div>
+                <a href="admin_login.html" class="logout-button" title="Đăng xuất"><i class="fas fa-sign-out-alt"></i></a>
+            </div>
+        </header>
+
+        <aside class="admin-sidebar" id="adminSidebar">
+            <div class="sidebar-header">
+                <img src="../Image/logospa.jpg" alt="Admin Logo" class="header-logo">
+                <span class="header-logo-text">LUXEN-Spa Admin</span>
+            </div>
+            <nav class="sidebar-nav">
+                <ul>
+                    <li class="nav-item"><a href="dashboard.html"><i class="fas fa-tachometer-alt"></i> <span>Bảng điều khiển</span></a></li>
+                    <li class="nav-item"><a href="quanli_lichhen.html"><i class="fas fa-calendar-check"></i> <span>Quản lý Lịch hẹn</span></a></li>
+                    <li class="nav-item"><a href="quanli_dichvu.html"><i class="fas fa-cut"></i> <span>Quản lý Dịch vụ</span></a></li>
+                    <li class="nav-item"><a href="quanli_khachhang.html"><i class="fas fa-users"></i> <span>Quản lý Khách hàng</span></a></li>
+                    <li class="nav-item active"><a href="quanli_nhanvien.html"><i class="fas fa-user-tie"></i> <span>Quản lý Nhân viên</span></a></li>
+                    <li class="nav-item"><a href="quanli_chat.html"><i class="fas fa-comments"></i> <span>Chat</span></a></li>
+                    <li class="nav-item active"><a href="quanli_caidat.html"><i class="fas fa-cog"></i> <span>Cài đặt</span></a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <main class="admin-main-content" id="mainContentAdmin">
+            <div class="page-header">
+                <h1>Quản lý Nhân viên</h1>
+                <p class="breadcrumb">Trang chủ / Quản lý Nhân viên</p>
+            </div>
+
+            <section class="content-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-user-tie"></i> Danh sách Nhân viên</h2>
+                    <button class="btn btn-primary btn-add-staff"><i class="fas fa-plus"></i> Thêm Nhân viên</button>
+                </div>
+                
+                <div class="table-responsive-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Ảnh</th>
+                                <th>Tên NV</th>
+                                <th>SĐT</th>
+                                <th>Chức vụ</th>
+                                <th>Chuyên môn</th>
+                                <th>Ngày vào làm</th>
+                                <th>Trạng thái</th>
+                                <th style="width: 120px; text-align: center;">Hành động</th>
+                            </tr>
+                        </thead>
+                        <tbody id="staffTableBody">
+                            <!-- Dữ liệu sẽ được chèn vào đây bởi JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div id="staffFormContainer" class="form-container" style="display: none;">
+                    <h3 id="formStaffTitle">Thêm Nhân viên mới</h3>
+                    <form id="staffAdminForm" enctype="multipart/form-data">
+                        <input type="hidden" id="staffIdInput" name="staffId">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="ten_nv">Tên nhân viên <span class="required">*</span></label>
+                                <input type="text" id="ten_nv" name="ten_nv" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="sdt_nv">Số Điện Thoại <span class="required">*</span></label>
+                                <input type="tel" id="sdt_nv" name="sdt_nv" required>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="email_nv">Email</label>
+                                <input type="email" id="email_nv" name="email_nv">
+                            </div>
+                            <div class="form-group">
+                                <label for="ngay_vao_lam">Ngày vào làm</label>
+                                <input type="date" id="ngay_vao_lam" name="ngay_vao_lam">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="chuc_vu">Chức vụ <span class="required">*</span></label>
+                                <select id="chuc_vu" name="chuc_vu" required>
+                                    <option value="Kỹ thuật viên">Kỹ thuật viên</option>
+                                    <option value="Lễ tân">Lễ tân</option>
+                                    <option value="Tư vấn viên">Tư vấn viên</option>
+                                    <option value="Quản lý">Quản lý</option>
+                                    <option value="Khác">Khác</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="chuyen_mon">Chuyên môn</label>
+                                <input type="text" id="chuyen_mon" name="chuyen_mon" placeholder="VD: Chăm sóc da, Nail">
+                            </div>
+                        </div>
+                        <div class="form-group full-width">
+                            <label for="trang_thai">Trạng thái <span class="required">*</span></label>
+                            <select id="trang_thai" name="trang_thai" required>
+                                <option value="Đang làm việc">Đang làm việc</option>
+                                <option value="Tạm nghỉ">Tạm nghỉ</option>
+                                <option value="Đã nghỉ việc">Đã nghỉ việc</option>
+                            </select>
+                        </div>
+                        <div class="form-group full-width">
+                            <label for="anh_dai_dien_file">Ảnh đại diện</label>
+                            <input type="file" id="anh_dai_dien_file" name="anh_dai_dien_file" accept="image/*">
+                            <img id="avatarPreview" src="#" alt="Xem trước ảnh" style="max-width: 150px; margin-top: 10px; display: none; border-radius: 8px;"/>
+                        </div>
+                        <div class="form-group full-width">
+                            <label for="ghi_chu">Ghi chú</label>
+                            <textarea id="ghi_chu" name="ghi_chu" rows="3"></textarea>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-success"><i class="fas fa-save"></i> Lưu</button>
+                            <button type="button" class="btn btn-secondary btn-cancel-staff-form"><i class="fas fa-times"></i> Hủy</button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+        </main>
+    </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const sidebarToggle = document.getElementById('sidebarToggleAdmin');
+    const adminSidebar = document.getElementById('adminSidebar');
+    const mainContent = document.getElementById('mainContentAdmin');
+
+    if (sidebarToggle && adminSidebar && mainContent) {
+        sidebarToggle.addEventListener('click', () => {
+            adminSidebar.classList.toggle('collapsed');
+            mainContent.classList.toggle('collapsed');
+        });
+    }
+
+    const API_STAFF_URL = '../backend/api/nhanvien_api.php';
+    const staffTableBody = document.getElementById('staffTableBody');
+    const btnAddStaff = document.querySelector('.btn-add-staff');
+    const staffFormContainer = document.getElementById('staffFormContainer');
+    const staffAdminForm = document.getElementById('staffAdminForm');
+    const formStaffTitle = document.getElementById('formStaffTitle');
+    const btnCancelStaffForm = document.querySelector('.btn-cancel-staff-form');
+    const staffIdInput = document.getElementById('staffIdInput');
+    const avatarPreview = document.getElementById('avatarPreview');
+    const avatarFileInput = document.getElementById('anh_dai_dien_file');
+
+    async function loadStaff() {
+        if (!staffTableBody) return;
+        staffTableBody.innerHTML = '<tr><td colspan="9" style="text-align: center; padding: 20px;">Đang tải...</td></tr>';
+        
+        try {
+            const response = await fetch(`${API_STAFF_URL}?action=get_all`);
+            if (!response.ok) throw new Error(`Lỗi API ${response.status}`);
+            const result = await response.json();
+
+            staffTableBody.innerHTML = '';
+            if (result.status && Array.isArray(result.data) && result.data.length > 0) {
+                result.data.forEach(staff => {
+                    const row = staffTableBody.insertRow();
+                    const avatarUrl = staff.anh_dai_dien ? `../${staff.anh_dai_dien}` : '../Image/default-avatar.png';
+                    const trangThaiClass = (staff.trang_thai || '').toLowerCase().replace(/đ/g, 'd').replace(/\s+/g, '-');
+                    
+                    row.innerHTML = `
+                        <td>${staff.id}</td>
+                        <td><img src="${avatarUrl}" alt="Avatar" class="table-avatar"></td>
+                        <td>${staff.ten_nv || ''}</td>
+                        <td>${staff.sdt_nv || ''}</td>
+                        <td>${staff.chuc_vu || ''}</td>
+                        <td>${staff.chuyen_mon || ''}</td>
+                        <td>${staff.ngay_vao_lam ? new Date(staff.ngay_vao_lam).toLocaleDateString('vi-VN') : ''}</td>
+                        <td><span class="status-badge status-${trangThaiClass}">${staff.trang_thai}</span></td>
+                        <td class="table-actions" style="text-align: center;">
+                            <button class="btn-edit-staff" data-id="${staff.id}" title="Sửa"><i class="fas fa-edit"></i></button>
+                            <button class="btn-delete-staff" data-id="${staff.id}" title="Xóa"><i class="fas fa-trash-alt"></i></button>
+                        </td>
+                    `;
+                });
+                attachStaffActionListeners();
+            } else {
+                staffTableBody.innerHTML = `<tr><td colspan="9" style="text-align: center; padding: 20px;">${result.message || "Không có nhân viên nào."}</td></tr>`;
+            }
+        } catch (error) {
+            console.error("Lỗi tải nhân viên:", error);
+            staffTableBody.innerHTML = `<tr><td colspan="9" style="text-align: center; padding: 20px; color: red;">Lỗi: ${error.message}</td></tr>`;
+        }
+    }
+
+    function openStaffForm(isEdit = false, staffData = null) {
+        formStaffTitle.textContent = isEdit ? "Sửa thông tin Nhân viên" : "Thêm Nhân viên mới";
+        staffAdminForm.reset();
+        staffIdInput.value = '';
+        avatarPreview.style.display = 'none';
+        avatarPreview.src = '#';
+
+        if (isEdit && staffData) {
+            staffIdInput.value = staffData.id;
+            document.getElementById('ten_nv').value = staffData.ten_nv || '';
+            document.getElementById('sdt_nv').value = staffData.sdt_nv || '';
+            document.getElementById('email_nv').value = staffData.email_nv || '';
+            document.getElementById('ngay_vao_lam').value = staffData.ngay_vao_lam || '';
+            document.getElementById('chuc_vu').value = staffData.chuc_vu || '';
+            document.getElementById('chuyen_mon').value = staffData.chuyen_mon || '';
+            document.getElementById('trang_thai').value = staffData.trang_thai || 'Đang làm việc';
+            document.getElementById('ghi_chu').value = staffData.ghi_chu || '';
+            if (staffData.anh_dai_dien) {
+                avatarPreview.src = `../${staffData.anh_dai_dien}`;
+                avatarPreview.style.display = 'block';
+            }
+        }
+        staffFormContainer.style.display = 'block';
+        document.getElementById('ten_nv').focus();
+    }
+
+    if(avatarFileInput) {
+        avatarFileInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if(file) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    avatarPreview.src = event.target.result;
+                    avatarPreview.style.display = 'block';
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+    }
+
+    if (btnAddStaff) btnAddStaff.addEventListener('click', () => openStaffForm(false));
+    if (btnCancelStaffForm) btnCancelStaffForm.addEventListener('click', () => staffFormContainer.style.display = 'none');
+
+    if (staffAdminForm) {
+        staffAdminForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const staffId = staffIdInput.value;
+            const formData = new FormData(staffAdminForm);
+            const action = staffId ? 'update_staff' : 'add_staff';
+
+            try {
+                const response = await fetch(`${API_STAFF_URL}?action=${action}`, { method: 'POST', body: formData });
+                if (!response.ok) throw new Error(`Lỗi API ${response.status}`);
+                const result = await response.json();
+
+                if (result.status) {
+                    alert(result.message || 'Thao tác thành công!');
+                    staffFormContainer.style.display = 'none';
+                    loadStaff();
+                } else {
+                    alert('Lỗi: ' + (result.message || 'Thao tác thất bại.'));
+                }
+            } catch (error) {
+                console.error("Lỗi lưu nhân viên:", error);
+                alert('Lỗi khi gửi yêu cầu: ' + error.message);
+            }
+        });
+    }
+
+    function attachStaffActionListeners() {
+        document.querySelectorAll('.btn-edit-staff').forEach(button => {
+            button.addEventListener('click', async function() {
+                const id = this.dataset.id;
+                try {
+                    const response = await fetch(`${API_STAFF_URL}?action=get_one&id=${id}`);
+                    const result = await response.json();
+                    if (result.status && result.data) {
+                        openStaffForm(true, result.data);
+                    } else { alert('Lỗi: ' + (result.message || 'Không tải được chi tiết nhân viên.')); }
+                } catch (e) { console.error("Lỗi sửa nhân viên:", e); alert('Lỗi kết nối.'); }
+            });
+        });
+
+        document.querySelectorAll('.btn-delete-staff').forEach(button => {
+            button.addEventListener('click', async function() {
+                const id = this.dataset.id;
+                const staffName = this.closest('tr').cells[2].textContent;
+                if (confirm(`Bạn có chắc muốn xóa nhân viên "${staffName}" (ID: ${id}) không?`)) {
+                    try {
+                        const response = await fetch(`${API_STAFF_URL}?action=delete_staff&id=${id}`, { method: 'DELETE' });
+                        const result = await response.json();
+                        if (result.status) {
+                            alert(result.message || 'Xóa thành công!');
+                            loadStaff();
+                        } else { alert('Lỗi: ' + (result.message || 'Xóa thất bại.')); }
+                    } catch (e) { console.error("Lỗi xóa nhân viên:", e); alert('Lỗi kết nối.'); }
+                }
+            });
+        });
+    }
+
+    loadStaff();
+});
+</script>
+</body>
+</html>

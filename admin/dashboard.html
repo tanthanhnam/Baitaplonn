@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - LUXMEN-Spa</title>
+    <link rel="stylesheet" href="../css/admin_style.css"> <!-- LINK CSS CHUNG CHO ADMIN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts nếu admin_style.css chưa có -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto:wght@400;500;700&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+
+
+    <style>
+        /* CSS CỤ THỂ CHO TRANG DASHBOARD NÀY */
+        /* Đảm bảo các class này không bị ghi đè bởi admin_style.css hoặc có độ ưu tiên cao hơn */
+
+        /* Page Header của Dashboard */
+        .page-header-dashboard h1 {
+            font-family: 'Roboto', sans-serif; /* Font thường cho tiêu đề này */
+            font-size: 1.75rem; /* text-2xl */
+            font-weight: 600; /* font-semibold */
+            color: #374151; /* text-gray-700 hoặc màu bạn muốn */
+            margin-bottom: 0.25rem;
+            position: relative;
+            padding-left: 20px; /* Khoảng đệm cho đường kẻ */
+        }
+        .page-header-dashboard h1::before { /* Đường kẻ hồng bên trái tiêu đề */
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            height: 70%; /* Chiều cao của đường kẻ */
+            width: 4px;
+            background-color: #cc8899; /* Màu hồng */
+            border-radius: 2px;
+        }
+        .breadcrumb-dashboard {
+            font-size: 0.875rem;
+            color: #6b7280; /* text-gray-500 */
+            margin-top: 0rem;
+            padding-left: 24px; /* Căn với tiêu đề */
+        }
+
+        /* Widgets */
+        .dashboard-widgets-grid {
+            display: grid;
+            grid-template-columns: repeat(1, minmax(0, 1fr));
+            gap: 1.5rem; /* gap-6 */
+            margin-bottom: 2rem; /* mb-8 */
+        }
+        @media (min-width: 640px) { .dashboard-widgets-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        @media (min-width: 1024px) { .dashboard-widgets-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+        .widget-card-item {
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1); /* shadow-sm hoặc md */
+            padding: 1.25rem; /* p-5 */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+        .widget-icon-item {
+            width: 3rem; /* w-12 */
+            height: 3rem; /* h-12 */
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.25rem; /* text-xl */
+            margin-bottom: 0.75rem; /* mb-3 */
+        }
+        .widget-icon-item.bg-blue-400 { background-color: #60a5fa; }
+        .widget-icon-item.bg-green-400 { background-color: #4ade80; }
+        .widget-icon-item.bg-pink-400 { background-color: #f472b6; }
+        .widget-icon-item.bg-yellow-400 { background-color: #facc15; }
+
+        .widget-title-item {
+            font-size: 0.875rem; /* text-sm */
+            font-weight: 500; /* medium */
+            color: #374151; /* text-gray-700 */
+            margin-bottom: 0.25rem;
+        }
+        .widget-value-item {
+            font-size: 1.5rem; /* text-2xl */
+            font-weight: 700; /* bold */
+            color: #c2335b; /* Màu hồng đậm (custom-rose-700) */
+            line-height: 1.3;
+        }
+        .widget-subtitle-item {
+            font-size: 0.75rem; /* text-xs */
+            color: #6b7280; /* text-gray-500 */
+            margin-top: 0.125rem;
+        }
+
+        /* Sections cho Chart và Lists */
+        .dashboard-section-layout-grid {
+            display: grid;
+            grid-template-columns: repeat(1, minmax(0, 1fr));
+            gap: 2rem; /* gap-8 */
+        }
+        @media (min-width: 1024px) { .dashboard-section-layout-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+        .dashboard-section-container {
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1); /* shadow-sm hoặc md */
+            padding: 1.5rem; /* p-6 */
+        }
+        .dashboard-section-title-main {
+            font-size: 1.125rem; /* text-lg */
+            font-weight: 600; /* semibold */
+            color: #b91c1c; /* Màu đỏ sẫm (gần custom-rose-800) */
+            margin-bottom: 1rem; /* mb-4 */
+            display: flex;
+            align-items: center;
+        }
+        .dashboard-section-title-main i {
+            margin-right: 0.5rem; /* mr-2 */
+            color: currentColor;
+        }
+        .dashboard-section-subtitle-main {
+            font-size: 1rem; /* text-base */
+            font-weight: 600;
+            color: #b91c1c;
+            margin-top: 1rem;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+        }
+         .dashboard-section-subtitle-main i {
+            margin-right: 0.5rem;
+            color: currentColor;
+        }
+
+        .content-text-item {
+            font-size: 0.875rem;
+            color: #4b5563; /* text-gray-600 */
+            line-height: 1.6;
+        }
+        .placeholder-text-item {
+            color: #9ca3af; /* text-gray-400 */
+            font-style: italic;
+            padding: 0.5rem 0; /* Thêm padding cho dễ nhìn */
+            text-align: center;
+        }
+        .list-styled-item {
+            list-style: none;
+            padding-left: 0;
+            margin: 0;
+        }
+        .list-styled-item li {
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #f3f4f6; /* border-gray-100 */
+            font-size: 0.875rem;
+            color: #374151; /* text-gray-700 */
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .list-styled-item li:last-child { border-bottom: none; }
+        .list-styled-item li .item-count {
+            font-weight: 600;
+            color: #cc8899;
+        }
+
+        .dashboard-link-item {
+            display: inline-flex;
+            align-items: center;
+            color: #c2335b; /* Màu hồng đậm */
+            font-size: 0.875rem;
+            font-weight: 500;
+            margin-top: 1rem;
+            transition: color 0.2s ease;
+        }
+        .dashboard-link-item:hover { color: #a42c4c; }
+        .dashboard-link-item i { margin-left: 0.25rem; }
+
+        .chart-canvas-item {
+            width: 100% !important;
+            max-height: 280px;
+        }
+        .legend-list-item {
+             list-style: none;
+             padding-left: 0;
+             margin-top: 1rem;
+             display: flex;
+             flex-wrap: wrap;
+             gap: 1rem;
+        }
+        .legend-list-item li {
+            display: flex;
+            align-items: center;
+            font-size: 0.75rem;
+            border-bottom: none;
+            padding: 0;
+        }
+        .legend-color-box { width: 10px; height: 10px; margin-right: 6px; border-radius: 2px; }
+
+        /* Nút ScrollToTop (nếu chưa có trong admin_style.css) */
+        #scrollToTopBtn {
+            position: fixed; bottom: 20px; right: 20px; z-index: 999; /* z-index cao hơn sidebar */
+            opacity: 0; visibility: hidden; transition: opacity 0.3s ease, visibility 0.3s ease;
+            background: #cc8899; color: white; padding: 0.75rem; border-radius: 9999px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1); border: none; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+        }
+        #scrollToTopBtn.show { opacity: 1; visibility: visible; }
+    </style>
+</head>
+<body class="admin-dashboard-page">
+    <div class="admin-container">
+        <!-- Header (Giữ nguyên) -->
+        <header class="admin-header">
+            <div class="header-left">
+                <button class="sidebar-toggle" id="sidebarToggleAdmin"><i class="fas fa-bars"></i></button>
+            </div>
+            <div class="header-right">
+                <div class="header-user-info">
+                    <img src="../Image/logospa.jpg" alt="User Avatar" class="user-avatar">
+                    <span>Chào, Admin!</span>
+                </div>
+                <a href="admin_login.html" class="logout-button" title="Đăng xuất"><i class="fas fa-sign-out-alt"></i></a>
+            </div>
+        </header>
+
+        <!-- Sidebar (Giữ nguyên) -->
+        <aside class="admin-sidebar" id="adminSidebar">
+            <div class="sidebar-header">
+                <img src="../Image/logospa.jpg" alt="Admin Logo" class="header-logo">
+                <span class="header-logo-text">LUXMEN-Spa Admin</span>
+            </div>
+            <nav class="sidebar-nav">
+                <ul>
+                    <li class="nav-item active"><a href="dashboard.html"><i class="fas fa-tachometer-alt"></i> <span>Bảng điều khiển</span></a></li>
+                    <li class="nav-item"><a href="quanli_lichhen.html"><i class="fas fa-calendar-check"></i> <span>Quản lý Lịch hẹn</span></a></li>
+                    <li class="nav-item"><a href="quanli_dichvu.html"><i class="fas fa-cut"></i> <span>Quản lý Dịch vụ</span></a></li>
+                    <li class="nav-item"><a href="quanli_khachhang.html"><i class="fas fa-users"></i> <span>Quản lý Khách hàng</span></a></li>
+                    <li class="nav-item"><a href="quanli_nhanvien.html"><i class="fas fa-user-tie"></i> <span>Quản lý Nhân viên</span></a></li>
+                    <li class="nav-item"><a href="quanli_chat.html"><i class="fas fa-comments"></i> <span>Chat</span></a></li>
+                    <li class="nav-item"><a href="quanli_caidat.html"><i class="fas fa-cog"></i> <span>Cài đặt</span></a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- Main Content của Dashboard -->
+        <main class="admin-main-content" id="mainContentAdmin">
+            <div class="page-header-dashboard">
+                <h1>Bảng điều khiển Thống kê</h1>
+                <p class="breadcrumb-dashboard">Trang chủ / Bảng điều khiển</p>
+            </div>
+
+            <div class="dashboard-widgets-grid">
+                <div class="widget-card-item">
+                    <div class="widget-icon-item bg-blue-400"><i class="fas fa-calendar-day"></i></div>
+                    <h3 class="widget-title-item">Lịch hẹn hôm nay</h3>
+                    <p class="widget-value-item" id="dbTodayAppointments">0</p>
+                    <p class="widget-subtitle-item" id="dbPendingAppointments">Chờ xác nhận: 0</p>
+                </div>
+                <div class="widget-card-item">
+                    <div class="widget-icon-item bg-green-400"><i class="fas fa-dollar-sign"></i></div>
+                    <h3 class="widget-title-item">Doanh thu hôm nay</h3>
+                    <p class="widget-value-item" id="dbTodayRevenue">0đ</p>
+                    <p class="widget-subtitle-item" id="dbAvgRevenuePerApp">Trung bình/lịch: 0đ</p>
+                </div>
+                <div class="widget-card-item">
+                    <div class="widget-icon-item bg-pink-400"><i class="fas fa-user-plus"></i></div>
+                    <h3 class="widget-title-item">Khách hàng mới (Tháng)</h3>
+                    <p class="widget-value-item" id="dbNewCustomersMonth">0</p>
+                    <p class="widget-subtitle-item" id="dbTotalCustomers">Tổng khách: 0</p>
+                </div>
+                <div class="widget-card-item">
+                    <div class="widget-icon-item bg-yellow-400"><i class="fas fa-chart-line"></i></div>
+                    <h3 class="widget-title-item">Tỷ lệ lấp đầy (Hôm nay)</h3>
+                    <p class="widget-value-item" id="dbOccupancyRate">0%</p>
+                    <p class="widget-subtitle-item">Mục tiêu: 80%</p>
+                </div>
+            </div>
+
+            <div class="dashboard-section-layout-grid">
+                <div>
+                    <div class="dashboard-section-container">
+                        <h2 class="dashboard-section-title-main"><i class="fas fa-chart-bar"></i>Doanh thu Tuần/Tháng</h2>
+                        <canvas id="revenueChart" class="chart-canvas-item" style="display: none;"></canvas>
+                        <p class="placeholder-text-item" id="revenueChartPlaceholder">Đang tải dữ liệu...</p>
+                        <p class="content-text-item" style="margin-top: 1rem;">Tổng tháng này: <strong id="dbTotalRevenueMonth">0đ</strong></p>
+                    </div>
+                    <div class="dashboard-section-container" style="margin-top: 2rem;">
+                        <h2 class="dashboard-section-title-main"><i class="fas fa-concierge-bell"></i>Top Dịch vụ được đặt nhiều nhất (Tháng)</h2>
+                        <ul id="topServicesList" class="list-styled-item">
+                            <li class="placeholder-text-item">Chưa có dữ liệu.</li>
+                        </ul>
+                        <a href="quanli_dichvu.html" class="dashboard-link-item">Xem tất cả dịch vụ <i class="fas fa-arrow-right"></i></a>
+                    </div>
+                </div>
+                <div>
+                     <div class="dashboard-section-container">
+                        <h2 class="dashboard-section-title-main"><i class="fas fa-hand-holding-usd"></i>Doanh thu theo Dịch vụ (Tháng)</h2>
+                        <canvas id="serviceRevenuePieChart" class="chart-canvas-item" style="display: none;"></canvas>
+                        <p class="placeholder-text-item" id="serviceRevenuePieChartPlaceholder">Đang tải dữ liệu...</p>
+                        <ul id="serviceRevenueLegend" class="legend-list-item">
+                             <li class="placeholder-text-item">Chưa có dữ liệu chú thích.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <button id="scrollToTopBtn" title="Lên đầu trang">
+        <i class="fas fa-arrow-up"></i>
+    </button>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    // --- START: Code cho Sidebar và nút Scroll to Top ---
+    const sidebarToggle = document.getElementById('sidebarToggleAdmin');
+    const adminSidebar = document.getElementById('adminSidebar');
+    const mainContent = document.getElementById('mainContentAdmin');
+    const scrollToTopBtn = document.getElementById('scrollToTopBtn');
+
+    if (sidebarToggle) {
+        sidebarToggle.addEventListener('click', () => {
+            const isCollapsed = adminSidebar.classList.toggle('collapsed');
+            mainContent.classList.toggle('expanded', isCollapsed);
+        });
+    }
+    if(scrollToTopBtn) {
+        window.addEventListener('scroll', () => {
+            if (window.pageYOffset > 200) {
+                scrollToTopBtn.classList.add('show');
+            } else {
+                scrollToTopBtn.classList.remove('show');
+            }
+        });
+        scrollToTopBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+    }
+    // --- END: Code tiện ích giao diện ---
+
+    const API_DASHBOARD_URL = '../backend/api/index.php';
+    let revenueChartInstance = null;
+    let servicePieChartInstance = null;
+
+    const formatCurrency = (num) => new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(num || 0);
+
+    function updateWidget(id, value) {
+        const el = document.getElementById(id);
+        if (el) el.textContent = value;
+    }
+
+    function renderList(containerId, data, nameKey, valueKey, unit = '', isCurrency = false) {
+        const container = document.getElementById(containerId);
+        if (!container) return;
+        container.innerHTML = '';
+        if (!data || data.length === 0) {
+            container.innerHTML = '<li class="placeholder-text-item text-center">Chưa có dữ liệu.</li>';
+            return;
+        }
+        data.forEach(item => {
+            const li = document.createElement('li');
+            const valueFormatted = isCurrency ? formatCurrency(item[valueKey]) : `${item[valueKey]} ${unit}`;
+            li.innerHTML = `<span>${item[nameKey]}</span><strong class="text-pink-500">${valueFormatted}</strong>`;
+            container.appendChild(li);
+        });
+    }
+
+    function renderRevenueChart(labels, data) {
+        const ctx = document.getElementById('revenueChart');
+        const placeholder = document.getElementById('revenueChartPlaceholder');
+        if (!ctx || !placeholder) return;
+
+        const hasData = data && data.some(val => val > 0);
+        if (!hasData) {
+            ctx.style.display = 'none';
+            placeholder.style.display = 'block';
+            return;
+        }
+        
+        ctx.style.display = 'block';
+        placeholder.style.display = 'none';
+        if (revenueChartInstance) revenueChartInstance.destroy();
+
+        revenueChartInstance = new Chart(ctx, {
+            type: 'bar', // Đổi thành bar chart cho dễ nhìn
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Doanh thu', data: data,
+                    backgroundColor: 'rgba(204, 136, 153, 0.6)',
+                    borderColor: '#cc8899', borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                scales: { y: { beginAtZero: true, ticks: { callback: value => formatCurrency(value) } } },
+                plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => `Doanh thu: ${formatCurrency(ctx.raw)}` } } }
+            }
+        });
+    }
+
+    function renderServicePieChart(labels, data) {
+        const ctx = document.getElementById('serviceRevenuePieChart');
+        const placeholder = document.getElementById('serviceRevenuePieChartPlaceholder');
+        const legendContainer = document.getElementById('serviceRevenueLegend');
+        if (!ctx || !placeholder || !legendContainer) return;
+
+        if (!data || data.length === 0) {
+            ctx.style.display = 'none';
+            placeholder.style.display = 'block';
+            legendContainer.innerHTML = '<li class="placeholder-text-item text-center">Chưa có dữ liệu.</li>';
+            return;
+        }
+
+        ctx.style.display = 'block';
+        placeholder.style.display = 'none';
+        if (servicePieChartInstance) servicePieChartInstance.destroy();
+
+        const backgroundColors = ['#f472b6', '#a78bfa', '#facc15', '#4ade80', '#60a5fa', '#fb923c', '#e11d48'];
+        servicePieChartInstance = new Chart(ctx, {
+            type: 'doughnut',
+            data: { labels: labels, datasets: [{ data: data, backgroundColor: backgroundColors, borderWidth: 2 }] },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => `${ctx.label}: ${formatCurrency(ctx.raw)}` } } }
+            }
+        });
+
+        legendContainer.innerHTML = '';
+        labels.forEach((label, index) => {
+            const li = document.createElement('li');
+            li.innerHTML = `<span class="legend-color-box" style="background-color: ${backgroundColors[index % backgroundColors.length]}"></span> ${label}`;
+            legendContainer.appendChild(li);
+        });
+    }
+
+    async function loadDashboardData() {
+        try {
+            const response = await fetch(API_DASHBOARD_URL);
+            if (!response.ok) {
+                 const errorText = await response.text();
+                 throw new Error(`Lỗi Server (${response.status}): ${errorText}`);
+            }
+            const result = await response.json();
+            if (!result.status) throw new Error(result.message);
+            
+            const stats = result.data;
+            
+            // Widgets
+            updateWidget('dbTodayAppointments', stats.today_appointments);
+            updateWidget('dbPendingAppointments', `Chờ xác nhận: ${stats.pending_today}`);
+            updateWidget('dbTodayRevenue', formatCurrency(stats.today_revenue));
+            updateWidget('dbAvgRevenuePerApp', `Trung bình/lịch: ${formatCurrency(stats.avg_revenue_per_app)}`);
+            updateWidget('dbNewCustomersMonth', stats.new_customers_month);
+            updateWidget('dbTotalCustomers', `Tổng khách: ${stats.total_customers}`);
+            updateWidget('dbOccupancyRate', `${stats.occupancy_rate}%`);
+            
+            // Charts and Lists
+            updateWidget('dbTotalRevenueMonth', formatCurrency(stats.month_revenue));
+            renderRevenueChart(stats.weekly_revenue_chart.labels, stats.weekly_revenue_chart.data);
+            renderServicePieChart(stats.service_pie_chart.labels, stats.service_pie_chart.data);
+            
+            renderList('topServicesList', stats.top_services, 'ten_dich_vu_dat', 'count', 'lượt');
+            renderList('staffActivityList', stats.staff_activity, 'ten_nv', 'completed_count', 'lịch');
+            renderList('topCustomersList', stats.top_customers, 'ten_khach_hang', 'tong_chi_tieu', '', true);
+
+        } catch (error) {
+            console.error("Lỗi tải dữ liệu Dashboard:", error);
+            const mainContent = document.querySelector('.admin-main-content');
+            if (mainContent) {
+                mainContent.innerHTML = `<div class="p-4 bg-red-100 border border-red-400 text-red-700 rounded">
+                    <h2 class="font-bold">Không thể tải trang Dashboard</h2>
+                    <p>Đã có lỗi xảy ra. Vui lòng kiểm tra lại kết nối và file API.</p>
+                    <p class="text-sm mt-2"><strong>Chi tiết lỗi:</strong> ${error.message}</p>
+                </div>`;
+            }
+        }
+    }
+
+    loadDashboardData();
+});
+</script>
+</body>
+</html>

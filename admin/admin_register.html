@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Đăng Ký Tài Khoản Admin - BeautySpa</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            /* THAY ĐỔI MÀU NỀN Ở ĐÂY */
+            background-color: #E0F2F1; /* Ví dụ: Xanh Teal rất nhạt */
+            margin: 0;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .auth-form-content {
+            background: white;
+            padding: 35px 45px;
+            border-radius: 10px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 450px;
+        }
+
+        .logo-area {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .logo-area img {
+            width: 100px; /* Tăng kích thước logo một chút nếu muốn */
+            height: auto;
+        }
+
+        .auth-form-content h2 {
+            color: #00796B;
+            text-align: center;
+            margin-bottom: 25px;
+            font-size: 24px;
+        }
+
+        /* ... (CSS còn lại giữ nguyên như trước) ... */
+
+        .form-input-group {
+            margin-bottom: 20px;
+        }
+
+        .form-input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #4A5568;
+            font-size: 14px;
+        }
+
+        .form-input-group input[type="text"],
+        .form-input-group input[type="email"],
+        .form-input-group input[type="password"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #DDE2E5;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 15px;
+            color: #333;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .form-input-group input:focus {
+            border-color: #00796B;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(0, 121, 107, 0.15);
+        }
+
+        .btn-submit-style {
+            width: 100%;
+            background-color: #00796B;
+            color: white;
+            border: none;
+            padding: 12px 15px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-submit-style:hover {
+            background-color: #005A4D;
+        }
+        .btn-submit-style:disabled {
+            background-color: #B0BEC5;
+            cursor: not-allowed;
+        }
+
+        #message-feedback {
+            margin-top: 20px;
+            font-weight: 500;
+            font-size: 0.9rem;
+            text-align: center;
+            padding: 0;
+            border-radius: 6px;
+            min-height: 20px;
+            border-width: 1px;
+            border-style: solid;
+            border-color: transparent;
+        }
+
+        #message-feedback.success {
+            color: #1B5E20;
+            background-color: #E8F5E9;
+            border-color: #A5D6A7;
+            padding: 12px;
+        }
+
+        #message-feedback.error {
+            color: #B71C1C;
+            background-color: #FFEBEE;
+            border-color: #EF9A9A;
+            padding: 12px;
+        }
+        #message-feedback:not(.success):not(.error):empty {
+            display: none;
+        }
+
+        .switch-form-link {
+            margin-top: 30px;
+            text-align: center;
+            font-size: 14px;
+            color: #4A5568;
+        }
+
+        .switch-form-link a {
+            color: #00796B;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .switch-form-link a:hover {
+            text-decoration: underline;
+            color: #005A4D;
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-form-content">
+        <form id="register-form" novalidate>
+            <div class="logo-area">
+                <!-- THAY THẾ src BẰNG ĐƯỜNG DẪN ĐẾN LOGO CỦA BẠN -->
+                <img src="../Image/avt login.jpg" alt="BeautySpa Logo">
+                 <!-- Ví dụ: <img src="../images/my-logo.png" alt="BeautySpa Logo"> -->
+            </div>
+            <h2>Đăng Ký Tài Khoản Quản Trị</h2>
+
+            <div class="form-input-group">
+                <label for="register-username">Tên đăng nhập:</label>
+                <input type="text" id="register-username" name="username" placeholder="Chọn tên đăng nhập" required minlength="3" />
+            </div>
+
+            <div class="form-input-group">
+                <label for="register-email">Email:</label>
+                <input type="email" id="register-email" name="email" placeholder="Nhập địa chỉ email" required />
+            </div>
+
+            <div class="form-input-group">
+                <label for="register-password">Mật khẩu:</label>
+                <input type="password" id="register-password" name="password" placeholder="Tạo mật khẩu (ít nhất 6 ký tự)" required minlength="6" />
+            </div>
+
+            <div class="form-input-group">
+                <label for="register-confirm-password">Xác nhận mật khẩu:</label>
+                <input type="password" id="register-confirm-password" name="confirm_password" placeholder="Nhập lại mật khẩu" required />
+            </div>
+
+            <button type="submit" id="submit-button" class="btn-submit-style">Đăng Ký</button>
+
+            <div id="message-feedback" role="alert" aria-live="polite"></div>
+
+            <p class="switch-form-link">
+                Đã có tài khoản? <a href="admin_login.html">Đăng nhập ngay</a>
+            </p>
+        </form>
+    </div>
+
+    <script>
+        // JavaScript giữ nguyên như trước
+        const registerForm = document.getElementById('register-form');
+        const usernameInput = document.getElementById('register-username');
+        const emailInput = document.getElementById('register-email');
+        const passwordInput = document.getElementById('register-password');
+        const confirmPasswordInput = document.getElementById('register-confirm-password');
+        const messageDiv = document.getElementById('message-feedback');
+        const submitButton = document.getElementById('submit-button');
+
+        const API_URL = 'http://localhost/WEB/backend/api/register_admin_api.php';
+
+        function displayMessage(message, type = 'error') {
+            messageDiv.textContent = message;
+            messageDiv.className = '';
+            if (message) {
+                 messageDiv.style.display = 'block';
+                if (type === 'success') {
+                    messageDiv.classList.add('success');
+                } else if (type === 'error') {
+                    messageDiv.classList.add('error');
+                }
+            } else {
+                messageDiv.style.display = 'none';
+            }
+        }
+
+        function validateForm() {
+            displayMessage('');
+
+            if (usernameInput.value.trim().length < 3) {
+                displayMessage('Tên đăng nhập phải có ít nhất 3 ký tự.', 'error');
+                usernameInput.focus();
+                return false;
+            }
+            const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailPattern.test(emailInput.value.trim())) {
+                displayMessage('Vui lòng nhập địa chỉ email hợp lệ.', 'error');
+                emailInput.focus();
+                return false;
+            }
+            if (passwordInput.value.length < 6) {
+                displayMessage('Mật khẩu phải có ít nhất 6 ký tự.', 'error');
+                passwordInput.focus();
+                return false;
+            }
+            if (passwordInput.value !== confirmPasswordInput.value) {
+                displayMessage('Mật khẩu xác nhận không khớp!', 'error');
+                confirmPasswordInput.focus();
+                return false;
+            }
+            return true;
+        }
+
+        async function handleRegister(event) {
+            event.preventDefault();
+
+            if (!validateForm()) {
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('username', usernameInput.value.trim());
+            formData.append('email', emailInput.value.trim());
+            formData.append('password', passwordInput.value);
+            formData.append('confirm_password', confirmPasswordInput.value);
+
+            submitButton.disabled = true;
+            submitButton.textContent = 'Đang xử lý...';
+
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const contentType = response.headers.get("content-type");
+                let data;
+
+                if (contentType && contentType.includes("application/json")) {
+                    data = await response.json();
+                } else {
+                    const errorText = await response.text();
+                    console.warn("Server response was not JSON. Status:", response.status, "Response:", errorText);
+                    data = { status: 'error', message: `Lỗi từ máy chủ (${response.status}). Vui lòng kiểm tra console.` };
+                }
+
+                if (!response.ok || data.status === 'error') {
+                    displayMessage(data.message || `Lỗi không xác định từ máy chủ (HTTP ${response.status}).`, 'error');
+                } else if (data.status === 'success') {
+                    displayMessage(data.message || 'Đăng ký thành công!', 'success');
+                    registerForm.reset();
+                } else {
+                    displayMessage('Phản hồi không mong đợi từ máy chủ.', 'error');
+                }
+
+            } catch (error) {
+                console.error('Registration Fetch Error:', error);
+                displayMessage('Không thể kết nối đến máy chủ hoặc đã có lỗi xảy ra: ' + error.message, 'error');
+            } finally {
+                submitButton.disabled = false;
+                submitButton.textContent = 'Đăng Ký';
+            }
+        }
+
+        registerForm.addEventListener('submit', handleRegister);
+
+        document.addEventListener('DOMContentLoaded', () => {
+            displayMessage('');
+        });
+    </script>
+</body>
+</html>

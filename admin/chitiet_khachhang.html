@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chi tiết Khách hàng - Admin</title>
+    <link rel="stylesheet" href="../css/admin_style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Thư viện tạo mã QR -->
+    <script src="https://cdn.jsdelivr.net/npm/qrious@4.0.2/dist/qrious.min.js"></script>
+    <style>
+        /* CSS tùy chỉnh cho trang chi tiết */
+        .grid { display: grid; gap: 1.5rem; }
+        .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+        @media (min-width: 1024px) {
+            .lg\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+            .lg\:col-span-1 { grid-column: span 1 / span 1; }
+            .lg\:col-span-2 { grid-column: span 2 / span 2; }
+        }
+        .space-y-6 > :not([hidden]) ~ :not([hidden]) { margin-top: 1.5rem; }
+        .stat-card { background: #fff; border-radius: 8px; padding: 20px; text-align: center; border: 1px solid #e2e8f0; }
+        .stat-card .stat-value { font-size: 2rem; font-weight: 700; color: #cc8899; }
+        .stat-card .stat-label { font-size: 0.9rem; font-weight: 500; color: #718096; margin-top: 5px; }
+        #customerInfoDisplay p { margin-bottom: 8px; }
+        #customerInfoDisplay p strong { color: #4a5568; min-width: 120px; display: inline-block;}
+        #bookingHistoryTable th, #bookingHistoryTable td { font-size: 0.85rem; }
+        .payment-modal { display: none; position: fixed; z-index: 1050; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.5); align-items: center; justify-content: center; }
+        .payment-modal-content { background-color: #fefefe; padding: 25px; border: 1px solid #888; width: 90%; max-width: 450px; border-radius: 8px; text-align: center; }
+        #qrCodeCanvas { border: 1px solid #ddd; border-radius: 8px; margin: 15px auto; }
+        .payment-info p { margin: 8px 0; font-size: 0.9rem; }
+    </style>
+</head>
+<body class="admin-dashboard-page">
+    <div class="admin-container">
+        <!-- HEADER -->
+        <header class="admin-header">
+            <div class="header-left">
+                <button class="sidebar-toggle" id="sidebarToggleAdmin"><i class="fas fa-bars"></i></button>
+            </div>
+            <div class="header-right">
+                <div class="header-user-info">
+                    <img src="../Image/logospa.jpg" alt="User Avatar" class="user-avatar">
+                    <span>Chào, Admin!</span>
+                </div>
+                <a href="login.html" class="logout-button" title="Đăng xuất"><i class="fas fa-sign-out-alt"></i></a>
+            </div>
+        </header>
+
+        <!-- SIDEBAR -->
+        <aside class="admin-sidebar" id="adminSidebar">
+            <div class="sidebar-header">
+                <img src="../Image/logospa.jpg" alt="Admin Logo" class="header-logo">
+                <span class="header-logo-text">BeautySpa Admin</span>
+            </div>
+            <nav class="sidebar-nav">
+                <ul>
+                    <li class="nav-item"><a href="dashboard.html"><i class="fas fa-tachometer-alt"></i> <span>Bảng điều khiển</span></a></li>
+                    <li class="nav-item"><a href="quanli_lichhen.html"><i class="fas fa-calendar-check"></i> <span>Quản lý Lịch hẹn</span></a></li>
+                    <li class="nav-item"><a href="quanli_dichvu.html"><i class="fas fa-cut"></i> <span>Quản lý Dịch vụ</span></a></li>
+                    <li class="nav-item active"><a href="quanli_khachhang.html"><i class="fas fa-users"></i> <span>Quản lý Khách hàng</span></a></li>
+                    <li class="nav-item"><a href="quanli_nhanvien.html"><i class="fas fa-user-tie"></i> <span>Quản lý Nhân viên</span></a></li>
+                    <li class="nav-item"><a href="quanli_chat.html"><i class="fas fa-comments"></i> <span>Chat</span></a></li>
+                    <li class="nav-item"><a href="quanli_caidat.html"><i class="fas fa-cog"></i> <span>Cài đặt</span></a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="admin-main-content" id="mainContentAdmin">
+            <div class="page-header">
+                <h1 id="customerNameTitle">Đang tải...</h1>
+                <p class="breadcrumb"><a href="quanli_khachhang.html">Quản lý Khách hàng</a> / Chi tiết</p>
+            </div>
+
+            <div class="grid lg:grid-cols-3">
+                <div class="lg:col-span-1 space-y-6">
+                    <section class="content-section">
+                        <div class="section-header"><h2><i class="fas fa-user-circle"></i> Thông tin cá nhân</h2></div>
+                        <div id="customerInfoDisplay"><p>Đang tải...</p></div>
+                    </section>
+                    <section class="content-section">
+                        <div class="section-header"><h2><i class="fas fa-chart-line"></i> Thống kê</h2></div>
+                        <div class="grid grid-cols-2" id="customerStatsDisplay" style="gap: 1rem;"><p>Đang tải...</p></div>
+                    </section>
+                </div>
+                <div class="lg:col-span-2">
+                    <section class="content-section">
+                         <div class="section-header"><h2><i class="fas fa-history"></i> Lịch sử Đặt lịch</h2></div>
+                        <div class="table-responsive-wrapper">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Ngày hẹn</th>
+                                        <th>Dịch vụ</th>
+                                        <th class="text-right">Giá</th>
+                                        <th>Trạng thái</th>
+                                        <th class="text-center">Hành động</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="bookingHistoryTableBody"></tbody>
+                            </table>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- MODAL THANH TOÁN QR CODE -->
+    <div id="paymentModal" class="payment-modal">
+        <div class="payment-modal-content">
+            <h3>Thanh toán qua VietQR</h3>
+            <p>Vui lòng quét mã QR dưới đây để thanh toán.</p>
+            <canvas id="qrCodeCanvas"></canvas>
+            <div class="payment-info">
+                <p>Số tiền: <strong id="paymentAmountText" style="color: #c2335b; font-size: 1.2rem;"></strong></p>
+                <p>Nội dung: <strong id="paymentContentText"></strong></p>
+            </div>
+            <div class="form-actions" style="margin-top: 20px;">
+                <button id="confirmPaymentBtn" class="btn btn-success"><i class="fas fa-check-circle"></i> Xác nhận đã thanh toán</button>
+                <button id="closePaymentModalBtn" class="btn btn-secondary">Đóng</button>
+            </div>
+        </div>
+    </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // --- KHAI BÁO BIẾN & API ---
+    const API_KH_URL = '../backend/api/khachhang_api.php';
+    const API_DATLICH_URL = '../backend/api/datlich_api.php'; 
+    
+    // --- THÔNG TIN NGÂN HÀNG CỦA BẠN ---
+    const BANK_CONFIG = {
+        bankId: "970422", // Ví dụ: MB Bank
+        accountNo: "0987654321", // Sửa thành số tài khoản của bạn
+        accountName: "TA THI THUY" // Sửa thành tên chủ tài khoản của bạn
+    };
+
+    // --- DOM ELEMENTS ---
+    const customerNameTitle = document.getElementById('customerNameTitle');
+    const customerInfoDisplay = document.getElementById('customerInfoDisplay');
+    const customerStatsDisplay = document.getElementById('customerStatsDisplay');
+    const bookingHistoryTableBody = document.getElementById('bookingHistoryTableBody');
+    const paymentModal = document.getElementById('paymentModal');
+    const closePaymentModalBtn = document.getElementById('closePaymentModalBtn');
+    const confirmPaymentBtn = document.getElementById('confirmPaymentBtn');
+    
+    // Biến toàn cục để lưu lại dữ liệu lịch hẹn, giải quyết lỗi
+    let currentBookingsData = [];
+
+    // --- CÁC HÀM TIỆN ÍCH ---
+    const formatCurrency = (amount) => new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(amount || 0);
+    const formatDate = (dateStr) => dateStr ? new Date(dateStr).toLocaleDateString('vi-VN') : 'N/A';
+    const showMessage = (msg, isError = false) => alert(isError ? `Lỗi: ${msg}` : msg);
+
+    // --- TẢI DỮ LIỆU CHÍNH ---
+    async function loadCustomerDetails() {
+        const customerId = new URLSearchParams(window.location.search).get('id');
+        if (!customerId) {
+            customerNameTitle.textContent = "Không tìm thấy ID khách hàng";
+            return;
+        }
+
+        const fetchInfoPromise = fetch(`${API_KH_URL}?action=get_one&id=${customerId}`);
+      // ... trong hàm loadCustomerDetails()
+const fetchHistoryPromise = fetch(`${API_DATLICH_URL}?action=get_by_customer&khachhang_id=${customerId}`);
+
+        try {
+            const [infoRes, historyRes] = await Promise.all([fetchInfoPromise, fetchHistoryPromise]);
+            const infoResult = await infoRes.json();
+            const historyResult = await historyRes.json();
+
+            if (!infoResult.status) throw new Error(infoResult.message);
+            
+            const customer = infoResult.data;
+            currentBookingsData = historyResult.status ? historyResult.data : [];
+
+            displayCustomerInfo(customer);
+            displayStats(currentBookingsData);
+            displayBookingHistory(currentBookingsData);
+
+        } catch (error) {
+            customerNameTitle.textContent = "Lỗi tải dữ liệu";
+            customerInfoDisplay.innerHTML = `<p style="color:red;">${error.message}</p>`;
+        }
+    }
+
+    // --- CÁC HÀM RENDER GIAO DIỆN ---
+    function displayCustomerInfo(customer) {
+        customerNameTitle.textContent = `Chi tiết: ${customer.ten_khach_hang}`;
+        customerInfoDisplay.innerHTML = `
+            <p><strong>SĐT:</strong> ${customer.so_dien_thoai || 'N/A'}</p>
+            <p><strong>Email:</strong> ${customer.email || 'N/A'}</p>
+            <p><strong>Ngày sinh:</strong> ${formatDate(customer.ngay_sinh)}</p>
+            <p><strong>Phân loại:</strong> ${customer.phan_loai_kh || 'N/A'}</p>
+        `;
+    }
+
+    function displayStats(bookings) {
+        const totalAppointments = bookings.length;
+        const totalSpent = bookings.filter(b => b.trang_thai_dat_lich === 'Đã hoàn thành')
+                                   .reduce((sum, b) => sum + parseFloat(b.gia_tien_dat || 0), 0);
+        customerStatsDisplay.innerHTML = `
+            <div class="stat-card"><div class="stat-value">${totalAppointments}</div><div class="stat-label">Tổng số lần đến</div></div>
+            <div class="stat-card"><div class="stat-value">${formatCurrency(totalSpent)}</div><div class="stat-label">Tổng chi tiêu</div></div>
+        `;
+    }
+
+    function displayBookingHistory(bookings) {
+        bookingHistoryTableBody.innerHTML = '';
+        if (bookings.length === 0) {
+            bookingHistoryTableBody.innerHTML = `<tr><td colspan="5" class="text-center p-4">Khách hàng chưa có lịch hẹn nào.</td></tr>`;
+            return;
+        }
+        bookings.forEach(booking => {
+            const row = bookingHistoryTableBody.insertRow();
+            const status = booking.trang_thai_dat_lich;
+            let actionButton = '';
+            
+            if (status === 'Đã hoàn thành') {
+                actionButton = `<button class="btn btn-info btn-sm" disabled>Đã thanh toán</button>`;
+            } else {
+                actionButton = `<button class="btn btn-success btn-sm btn-pay" data-booking-id="${booking.id_datlich}">Thanh toán</button>`;
+            }
+            
+            const statusClass = (status || '').toLowerCase().replace(/đ/g, "d").replace(/\s+/g, '-');
+            row.innerHTML = `
+                <td>${formatDate(booking.ngay_hen)}</td>
+                <td>${booking.ten_dich_vu_dat}</td>
+                <td class="text-right">${formatCurrency(booking.gia_tien_dat)}</td>
+                <td><span class="status-badge status-${statusClass}">${status}</span></td>
+                <td class="text-center">${actionButton}</td>
+            `;
+        });
+    }
+
+    // --- HÀM TẠO MÃ VIETQR ---
+    function generateVietQR(amount, content) {
+        const contentForQR = content.replace(/\s/g, '').toUpperCase();
+        const template = `00020101021238570010A00000072701${String(BANK_CONFIG.bankId).length.toString().padStart(2, '0')}${BANK_CONFIG.bankId}02${String(BANK_CONFIG.accountNo).length.toString().padStart(2, '0')}${BANK_CONFIG.accountNo}530370454${String(amount).length.toString().padStart(2, '0')}${amount}5802VN62${String(contentForQR.length).toString().padStart(2, '0')}${contentForQR}6304`;
+        
+        let crc = 0xFFFF;
+        const data = new TextEncoder().encode(template);
+        for (let i = 0; i < data.length; i++) {
+            crc ^= data[i] << 8;
+            for (let j = 0; j < 8; j++) {
+                crc = (crc & 0x8000) ? (crc << 1) ^ 0x1021 : crc << 1;
+            }
+        }
+        const checksum = (crc & 0xFFFF).toString(16).toUpperCase().padStart(4, '0');
+        return template + checksum;
+    }
+
+    // --- XỬ LÝ SỰ KIỆN THANH TOÁN ---
+    function openPaymentModal(bookingData) {
+        const amount = parseFloat(bookingData.gia_tien_dat || 0);
+        const content = `TT${bookingData.id_datlich}`; 
+
+        document.getElementById('paymentAmountText').textContent = formatCurrency(amount);
+        document.getElementById('paymentContentText').textContent = content;
+        
+        const qrString = generateVietQR(amount, content);
+        new QRious({
+            element: document.getElementById('qrCodeCanvas'),
+            value: qrString,
+            size: 250,
+            level: 'H'
+        });
+        
+        confirmPaymentBtn.dataset.bookingId = bookingData.id_datlich;
+        paymentModal.style.display = 'flex';
+    }
+
+    bookingHistoryTableBody.addEventListener('click', function(e) {
+        const button = e.target.closest('.btn-pay');
+        if (!button) return;
+        const bookingId = button.dataset.bookingId;
+        const bookingData = currentBookingsData.find(b => b.id_datlich == bookingId);
+        if (bookingData) openPaymentModal(bookingData);
+    });
+
+    closePaymentModalBtn.addEventListener('click', () => paymentModal.style.display = 'none');
+    
+    confirmPaymentBtn.addEventListener('click', async () => {
+        const bookingId = confirmPaymentBtn.dataset.bookingId;
+        const bookingData = currentBookingsData.find(b => b.id_datlich == bookingId);
+
+        if (!bookingData) {
+            return showMessage("Không tìm thấy thông tin lịch hẹn.", true);
+        }
+
+        const paymentData = {
+            bookingId: bookingId,
+            amount: parseFloat(bookingData.gia_tien_dat || 0),
+            method: 'Chuyển khoản',
+            notes: 'Thanh toán qua VietQR'
+        };
+        
+        confirmPaymentBtn.disabled = true;
+        confirmPaymentBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Đang xử lý...';
+        try {
+            const response = await fetch(`${API_DATLICH_URL}?action=complete_and_pay`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(paymentData)
+            });
+            const result = await response.json();
+            showMessage(result.message, !result.status);
+            if (result.status) {
+                paymentModal.style.display = 'none';
+                loadCustomerDetails();
+            }
+        } catch (e) {
+            showMessage("Lỗi kết nối khi thực hiện thanh toán.", true);
+        } finally {
+            confirmPaymentBtn.disabled = false;
+            confirmPaymentBtn.innerHTML = '<i class="fas fa-check-circle"></i> Xác nhận đã thanh toán';
+        }
+    });
+
+    // --- KHỞI CHẠY ---
+    loadCustomerDetails();
+});
+</script>
+</body>
+</html>

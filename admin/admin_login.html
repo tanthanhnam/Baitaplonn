@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Đăng Nhập - BeautySpa</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background-color: #f4f6f8; margin: 0; color: #333; }
+        .login-container-wrapper { display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; box-sizing: border-box; }
+        .login-form-content { background: white; padding: 40px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1); width: 100%; max-width: 420px; text-align: center; }
+        .logo-area { margin-bottom: 25px; }
+        .logo-area img { width: 80px; height: auto; border-radius: 50%; }
+        h2 { color: #333; margin-bottom: 30px; font-size: 24px; font-weight: 600; }
+        .form-input-group { margin-bottom: 20px; text-align: left; }
+        .form-input-group label { display: block; margin-bottom: 8px; font-weight: 500; color: #555; font-size: 14px; }
+        .form-input-group input { width: 100%; padding: 12px 15px; border: 1px solid #dde2e5; border-radius: 8px; box-sizing: border-box; font-size: 15px; transition: all 0.3s ease; }
+        .form-input-group input:focus { border-color: #cc8899; outline: none; box-shadow: 0 0 0 3px rgba(204, 136, 153, 0.2); }
+        .btn-login-submit { width: 100%; background-color: #cc8899; color: white; border: none; padding: 14px; font-size: 16px; font-weight: bold; border-radius: 8px; cursor: pointer; transition: all 0.3s ease; text-transform: uppercase; letter-spacing: 0.5px; }
+        .btn-login-submit:hover:not(:disabled) { background-color: #b37788; box-shadow: 0 4px 15px rgba(204, 136, 153, 0.3); }
+        .btn-login-submit:disabled { background-color: #9e9e9e; cursor: not-allowed; }
+        .form-additional-options { margin-top: 20px; display: flex; justify-content: space-between; align-items: center; font-size: 14px; color: #555; }
+        .remember-me-option { display: flex; align-items: center; }
+        .remember-me-option input[type="checkbox"] { margin-right: 8px; cursor: pointer; accent-color: #cc8899; }
+        a { color: #cc8899; text-decoration: none; font-weight: 500; }
+        a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <div class="login-container-wrapper">
+         <!-- Bỏ action và method khỏi thẻ form, chúng ta sẽ xử lý hoàn toàn bằng JS -->
+         <form id="login-form" class="login-form-content">
+            <div class="logo-area">
+                <img src="../Image/logospa.jpg" alt="BeautySpa Logo">
+            </div>
+            <h2>Đăng Nhập Quản Trị Viên</h2>
+
+            <div class="form-input-group">
+                <label for="login-identifier">Email hoặc Số điện thoại:</label>
+                <input type="text" id="login-identifier" name="loginIdentifier" placeholder="Nhập email hoặc SĐT" required>
+            </div>
+
+            <div class="form-input-group">
+                <label for="login-password">Mật khẩu:</label>
+                <input type="password" id="login-password" name="loginPassword" placeholder="Nhập mật khẩu" required>
+            </div>
+
+            <button type="submit" class="btn-login-submit">Đăng Nhập</button>
+
+            <div class="form-additional-options">
+                <label class="remember-me-option">
+                    <input type="checkbox" name="remember"> Ghi nhớ tôi
+                </label>
+                <a href="#">Quên mật khẩu?</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- SỬA LẠI TOÀN BỘ SCRIPT NÀY -->
+    <script>
+        document.getElementById('login-form').addEventListener('submit', async function(event) {
+            event.preventDefault();
+
+            const form = event.target;
+            const loginButton = form.querySelector('.btn-login-submit');
+            const originalButtonText = loginButton.textContent;
+            
+            const API_LOGIN_URL = '../backend/api/login_api.php'; // Định nghĩa URL của API
+
+            loginButton.disabled = true;
+            loginButton.textContent = 'Đang xử lý...';
+
+            try {
+                // Lấy dữ liệu từ form
+                const formData = new FormData(form);
+                const data = Object.fromEntries(formData.entries());
+
+                const response = await fetch(API_LOGIN_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        loginIdentifier: data.loginIdentifier,
+                        loginPassword: data.loginPassword
+                    })
+                });
+
+                const result = await response.json();
+
+                // Xử lý kết quả trả về từ API
+                if (response.ok && result.status) {
+                    // Nếu đăng nhập thành công...
+                    alert('Đăng nhập thành công!');
+
+                    // ...và nếu server trả về một URL để chuyển hướng...
+                    if (result.redirectUrl) {
+                        // ...thì chuyển hướng đến trang đó.
+                        // Đường dẫn trả về từ backend (VD: 'admin/dashboard.html') là tương đối với gốc của trang web.
+                        // Chúng ta cần xử lý để nó đúng trong mọi trường hợp.
+                        // Cách đơn giản là giả định file login.html nằm trong thư mục admin.
+                        window.location.href = result.redirectUrl.replace('admin/', '');
+                    } else {
+                        // Nếu không có redirectUrl (ví dụ đăng nhập với tài khoản customer)
+                        alert('Lỗi: Tài khoản này không có quyền truy cập trang quản trị.');
+                    }
+                } else {
+                    // Nếu đăng nhập thất bại, hiển thị thông báo lỗi từ server
+                    alert('Lỗi: ' + (result.message || 'Thông tin đăng nhập không chính xác.'));
+                }
+
+            } catch (error) {
+                console.error('Lỗi khi đăng nhập:', error);
+                alert('Không thể kết nối đến máy chủ. Vui lòng kiểm tra lại.');
+            } finally {
+                // Luôn kích hoạt lại nút sau khi xử lý xong
+                loginButton.disabled = false;
+                loginButton.textContent = originalButtonText;
+            }
+        });
+    </script>
+</body>
+</html>

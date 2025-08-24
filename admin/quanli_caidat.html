@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Cài đặt chung</title>
+    <link rel="stylesheet" href="../css/admin_style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Dán toàn bộ thẻ <style> từ các file admin khác của bạn vào đây -->
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { background-color: #f4f6f9; color: #333; }
+        /* ... và các style khác ... */
+        .admin-main-content.collapsed { margin-left: 80px; }
+        .notice { padding: 15px; margin-bottom: 20px; border-radius: 6px; border: 1px solid transparent; display: none; }
+        .notice.success { color: #155724; background-color: #d4edda; border-color: #c3e6cb; }
+        .notice.error { color: #721c24; background-color: #f8d7da; border-color: #f5c6cb; }
+    </style>
+</head>
+<body class="admin-dashboard-page page-caidat">
+    <div class="admin-container">
+        <!-- Header và Sidebar giữ nguyên như các trang khác -->
+        <header class="admin-header">
+            <div class="header-left">
+                <button class="sidebar-toggle" id="sidebarToggleAdmin"><i class="fas fa-bars"></i></button>
+            </div>
+            <div class="header-right">
+                <div class="header-user-info">
+                    <img src="../Image/logospa.jpg" alt="User Avatar" class="user-avatar">
+                    <span>Chào, Admin!</span>
+                </div>
+                <a href="admin_login.html" class="logout-button" title="Đăng xuất"><i class="fas fa-sign-out-alt"></i></a>
+            </div>
+        </header>
+
+        <aside class="admin-sidebar" id="adminSidebar">
+            <!-- ... Nội dung sidebar của bạn ... -->
+            <nav class="sidebar-nav">
+                <ul>
+                    <li class="nav-item"><a href="dashboard.html"><i class="fas fa-tachometer-alt"></i> <span>Bảng điều khiển</span></a></li>
+                    <li class="nav-item"><a href="quanli_lichhen.html"><i class="fas fa-calendar-check"></i> <span>Quản lý Lịch hẹn</span></a></li>
+                    <li class="nav-item"><a href="quanli_dichvu.html"><i class="fas fa-cut"></i> <span>Quản lý Dịch vụ</span></a></li>
+                    <li class="nav-item"><a href="quanli_khachhang.html"><i class="fas fa-users"></i> <span>Quản lý Khách hàng</span></a></li>
+                    <li class="nav-item"><a href="quanli_nhanvien.html"><i class="fas fa-user-tie"></i> <span>Quản lý Nhân viên</span></a></li>
+                    <li class="nav-item"><a href="quanli_chat.html"><i class="fas fa-comments"></i> <span>Chat</span></a></li>
+                    <li class="nav-item active"><a href="quanli_caidat.html"><i class="fas fa-cog"></i> <span>Cài đặt</span></a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <main class="admin-main-content" id="mainContentAdmin">
+            <div class="page-header">
+                <h1>Cài đặt chung</h1>
+                <p class="breadcrumb">Trang chủ / Cài đặt</p>
+            </div>
+
+            <section class="content-section">
+                <!-- Vùng hiển thị thông báo -->
+                <div id="notice-area" class="notice"></div>
+
+                <form id="settingsForm" enctype="multipart/form-data">
+                    
+                    <h3><i class="fas fa-info-circle"></i> Thông tin cơ bản</h3>
+                    <div class="form-group full-width">
+                        <label for="spa_name">Tên Spa</label>
+                        <input type="text" id="spa_name" name="spa_name" placeholder="Nhập tên spa của bạn...">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group"><label for="hotline">Hotline</label><input type="tel" id="hotline" name="hotline"></div>
+                        <div class="form-group"><label for="email">Email liên hệ</label><input type="email" id="email" name="email"></div>
+                    </div>
+                    <div class="form-group full-width"><label for="address">Địa chỉ</label><input type="text" id="address" name="address"></div>
+                    
+                    <hr style="margin: 20px 0;">
+
+                    <h3><i class="fas fa-image"></i> Logo & Hình ảnh</h3>
+                    <div class="form-group full-width">
+                        <label for="logo_file">Tải lên Logo mới (để trống nếu không đổi)</label>
+                        <input type="file" id="logo_file" name="logo_file" accept="image/*">
+                        <div id="logoPreviewContainer" style="margin-top: 10px; display: none;">
+                            <p>Logo hiện tại:</p>
+                            <img id="logoPreview" src="#" alt="Logo hiện tại" style="max-width: 200px; background: #eee; padding: 10px; border-radius: 8px;">
+                        </div>
+                    </div>
+
+                    <hr style="margin: 20px 0;">
+
+                    <h3><i class="fas fa-share-alt"></i> Mạng xã hội</h3>
+                    <div class="form-row">
+                        <div class="form-group"><label for="facebook_link">Link Facebook</label><input type="url" id="facebook_link" name="facebook_link"></div>
+                        <div class="form-group"><label for="instagram_link">Link Instagram</label><input type="url" id="instagram_link" name="instagram_link"></div>
+                    </div>
+                    <div class="form-row">
+                         <div class="form-group"><label for="zalo_link">Link Zalo</label><input type="url" id="zalo_link" name="zalo_link"></div>
+                         <div class="form-group"><label for="tiktok_link">Link Tiktok</label><input type="url" id="tiktok_link" name="tiktok_link"></div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Lưu tất cả thay đổi</button>
+                    </div>
+                </form>
+            </section>
+        </main>
+    </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // --- KHAI BÁO BIẾN & API ---
+    const API_SETTINGS_URL = '../backend/api/setting_api.php';
+    const form = document.getElementById('settingsForm');
+    const noticeArea = document.getElementById('notice-area');
+    const logoPreviewContainer = document.getElementById('logoPreviewContainer');
+    const logoPreview = document.getElementById('logoPreview');
+
+    // --- HÀM TẢI DỮ LIỆU CÀI ĐẶT ---
+    async function loadSettings() {
+        try {
+            const response = await fetch(`${API_SETTINGS_URL}?action=get_all`);
+            if (!response.ok) throw new Error(`Lỗi API: ${response.status}`);
+            
+            const result = await response.json();
+            if (result.status && result.data) {
+                // Điền dữ liệu vào form
+                for (const key in result.data) {
+                    const input = document.getElementById(key);
+                    if (input) {
+                        input.value = result.data[key];
+                    }
+                }
+                // Hiển thị logo hiện tại
+                if (result.data.logo_url) {
+                    logoPreview.src = `../${result.data.logo_url}`;
+                    logoPreviewContainer.style.display = 'block';
+                }
+            } else {
+                showNotice('Lỗi: ' + (result.message || 'Không thể tải dữ liệu cài đặt.'), 'error');
+            }
+        } catch (error) {
+            console.error('Lỗi khi tải cài đặt:', error);
+            showNotice('Lỗi kết nối đến máy chủ.', 'error');
+        }
+    }
+
+    // --- HÀM XỬ LÝ SUBMIT FORM ---
+    form.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        const formData = new FormData(form);
+        // Không cần thêm action vào đây vì API sẽ lấy từ URL
+        
+        showNotice('Đang lưu thay đổi...', 'info'); // Thông báo tạm thời
+
+        try {
+            const response = await fetch(`${API_SETTINGS_URL}?action=update_all`, {
+                method: 'POST',
+                body: formData
+            });
+
+            const result = await response.json();
+
+            if (result.status) {
+                showNotice(result.message || 'Cập nhật thành công!', 'success');
+                // Tải lại cài đặt để hiển thị logo mới nếu có
+                loadSettings();
+            } else {
+                showNotice('Lỗi: ' + (result.message || 'Cập nhật thất bại.'), 'error');
+            }
+        } catch (error) {
+            console.error('Lỗi khi lưu cài đặt:', error);
+            showNotice('Lỗi kết nối khi lưu cài đặt.', 'error');
+        }
+    });
+
+    // --- HÀM TIỆN ÍCH HIỂN THỊ THÔNG BÁO ---
+    function showNotice(message, type = 'info') {
+        noticeArea.textContent = message;
+        noticeArea.className = `notice ${type}`; // Reset class và thêm class mới
+        noticeArea.style.display = 'block';
+
+        // Tự động ẩn thông báo sau 5 giây
+        setTimeout(() => {
+            noticeArea.style.display = 'none';
+        }, 5000);
+    }
+    
+    // --- JS CHO SIDEBAR (giữ nguyên như các trang khác) ---
+    const sidebarToggle = document.getElementById('sidebarToggleAdmin');
+    const adminSidebar = document.getElementById('adminSidebar');
+    const mainContent = document.getElementById('mainContentAdmin');
+    if (sidebarToggle) {
+        sidebarToggle.addEventListener('click', () => {
+            adminSidebar.classList.toggle('collapsed');
+            mainContent.classList.toggle('collapsed');
+        });
+    }
+
+    // --- KHỞI CHẠY LẦN ĐẦU ---
+    loadSettings();
+});
+</script>
+</body>
+</html>
